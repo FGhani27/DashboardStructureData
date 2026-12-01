@@ -50,10 +50,200 @@
   }
 
   /* ---------- state ---------- */
-  let ui, lanesEl, formulaEl, benchEl, resultEl;
+  let ui, lanesEl, chartEl, formulaEl, benchEl, scaleEl, resultEl;
   let base = [];
   let lanes = [];
   let lastRun = null;
+
+  /* ---------- live chart + scaling graph ---------- */
+  let scaleSvg, scaleTabs, raceT0 = 0;
+  let scaleAnimId = 0;
+  const SCALE_NS = [10, 20, 40, 80, 160, 320, 640, 1280, 2560, 5120, 10000];
+
+  function casePos(n, c) {
+    if (c === 'front') return 0;
+    if (c === 'end') return Math.max(0, n - 1);
+    if (c === 'middle') return Math.floor((n - 1) / 2);
+    return Math.floor(n / 2);
+  }
+
+  function seriesFor(struct, op, caseName) {
+    const tStep = STEP_MS / DS.speed;
+    return SCALE_NS.map((n) => {
+      const p = casePos(n, caseName);
+      const steps = predictSteps(struct, op, n, p);
+      return { n, ms: steps * tStep };
+    });
+  }
+
+  function mountChart() {
+    chartEl.className = 'card race-chart';
+    chartEl.innerHTML = '';
+    chartEl.append(
+      h('div', { class: 'rc-head' },
+        h('h3', {}, tr('r.chart.title')),
+        h('span', { class: 'rc-live' }, tr('r.chart.live'))),
+      h('p', { class: 'muted', style: 'margin:0 0 10px;font-size:13px;line-height:1.5' }, tr('r.chart.intro')),
+      h('div', { class: 'rc-bars' },
+        chartGroup('r.chart.steps', 'steps'),
+        chartGroup('r.chart.time', 'time')));
+    refreshChart(false);
+  }
+
+  function chartGroup(labelKey, key) {
+    const g = h('div', { class: 'rc-group' }, h('label', {}, tr(labelKey)));
+    const pair = h('div', { class: 'rc-pair' });
+  ['a', 'b'].forEach((side) => {
+      pair.appendChild(h('div', { class: 'rc-item' },
+        h('span', { class: 'rc-name', 'data-chart-name': side }, '—'),
+        h('div', { class: 'rc-track' }, h('div', { class: `rc-fill ${side}`, 'data-chart-fill': `${key}-${side}` })),
+        h('span', { class: 'rc-val', 'data-chart-val': `${key}-${side}` }, '—')));
+    });
+    g.appendChild(pair);
+    return g;
+  }
+
+  function refreshChart(live) {
+    if (!chartEl || !lanes.length) return;
+    chartEl.classList.toggle('live', !!live);
+    const maxSteps = Math.max(1, ...lanes.map((l) => l.steps || 0), 1);
+    const times = lanes.map((l) => l.end ?? l.liveMs ?? 0);
+    const maxTime = Math.max(1, ...times);
+    ['a', 'b'].forEach((side, i) => {
+      const lane = lanes[i];
+      if (!lane) return;
+      const name = chartEl.querySelector(`[data-chart-name="${side}"]`);
+      const steps = lane.steps || 0;
+      const t = times[i];
+      if (name) name.textContent = tr('nav.' + lane.struct);
+      const sf = chartEl.querySelector(`[data-chart-fill="steps-${side}"]`);
+      const tf = chartEl.querySelector(`[data-chart-fill="time-${side}"]`);
+      if (sf) sf.style.width = `${Math.min(100, (steps / maxSteps) * 100)}%`;
+      if (tf) tf.style.width = `${Math.min(100, (t / maxTime) * 100)}%`;
+      const sv = chartEl.querySelector(`[data-chart-val="steps-${side}"]`);
+      const tv = chartEl.querySelector(`[data-chart-val="time-${side}"]`);
+      if (sv) sv.textContent = stepsText(steps);
+      if (tv) tv.textContent = fmtTime(t);
+    });
+  }
+
+  function mountScale() {
+    scaleEl.className = 'card race-panel scale-panel';
+    scaleEl.innerHTML = '';
+    scaleEl.append(
+      h('div', { class: 'panel-head' },
+        h('h3', {}, tr('r.scale.title')),
+        h('p', { class: 'muted' }, tr('r.scale.intro'))));
+    scaleTabs = h('div', { class: 'scale-tabs' });
+    OPS.forEach((op) => {
+      const tab = h('button', { type: 'button', class: 'scale-tab' + (op === ui.op.value ? ' active' : ''), onclick: () => selectScaleOp(op) }, tr('r.op.' + op));
+      tab.dataset.op = op;
+      scaleTabs.appendChild(tab);
+    });
+    const actions = h('div', { class: 'scale-actions' },
+      h('button', { type: 'button', class: 'primary', onclick: () => DS.run(() => playScale(ui.scaleOp || ui.op.value)) }, tr('r.scale.play')),
+      h('button', { type: 'button', onclick: () => DS.run(playAllScale) }, tr('r.scale.playAll')));
+    scaleSvg = h('div', { class: 'scale-svg-wrap' });
+    const legend = h('div', { class: 'scale-legend' },
+      h('span', { class: 'la' }, h('i'), h('span', { 'data-scale-leg': 'a' }, 'A')),
+      h('span', { class: 'lb' }, h('i'), h('span', { 'data-scale-leg': 'b' }, 'B')));
+    scaleEl.append(scaleTabs, actions, scaleSvg, legend, h('p', { class: 'legend-text' }, tr('r.scale.note')));
+    ui.scaleOp = ui.op.value;
+    drawScale(ui.scaleOp, -1);
+  }
+
+  function selectScaleOp(op) {
+    if (DS.busy) return;
+    ui.scaleOp = op;
+    scaleTabs.querySelectorAll('.scale-tab').forEach((t) => t.classList.toggle('active', t.dataset.op === op));
+    drawScale(op, -1);
+  }
+
+  function drawScale(op, upto) {
+    if (!ui || !scaleSvg) return;
+    const caseName = ui.case.value;
+    const sa = seriesFor(ui.a.value, op, caseName);
+    const sb = seriesFor(ui.b.value, op, caseName);
+    const maxMs = Math.max(1, ...sa.map((p) => p.ms), ...sb.map((p) => p.ms));
+    const nMin = SCALE_NS[0], nMax = SCALE_NS[SCALE_NS.length - 1];
+    const W = 640, H = 240, PL = 46, PR = 14, PT = 18, PB = 34;
+    const pw = W - PL - PR, ph = H - PT - PB;
+    const xOf = (n) => PL + ((Math.log10(n) - Math.log10(nMin)) / (Math.log10(nMax) - Math.log10(nMin))) * pw;
+    const yOf = (ms) => PT + (1 - ms / maxMs) * ph;
+    const pathD = (pts, end) => {
+      const slice = end < 0 ? pts : pts.slice(0, end + 1);
+      if (!slice.length) return '';
+      return slice.map((p, i) => `${i ? 'L' : 'M'}${xOf(p.n).toFixed(1)},${yOf(p.ms).toFixed(1)}`).join(' ');
+    };
+    const svg = DS.svg('svg', { class: 'scale-svg', viewBox: `0 0 ${W} ${H}`, role: 'img' });
+    for (let g = 0; g <= 4; g++) {
+      const y = PT + (g / 4) * ph;
+      svg.appendChild(DS.svg('line', { class: 'grid', x1: PL, x2: W - PR, y1: y, y2: y }));
+      const ms = maxMs * (1 - g / 4);
+      const ax = DS.svg('text', { class: 'axis', x: PL - 6, y: y + 4, 'text-anchor': 'end' });
+      ax.textContent = ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${Math.round(ms)}`;
+      svg.appendChild(ax);
+    }
+    [SCALE_NS[0], 100, 1000, 10000].forEach((n) => {
+      if (n < nMin || n > nMax) return;
+      const x = xOf(n);
+      svg.appendChild(DS.svg('line', { class: 'grid', x1: x, x2: x, y1: PT, y2: H - PB }));
+      const ax = DS.svg('text', { class: 'axis', x, y: H - 8, 'text-anchor': 'middle' });
+      ax.textContent = n >= 1000 ? `${n / 1000}k` : String(n);
+      svg.appendChild(ax);
+    });
+    svg.appendChild(DS.svg('path', { class: 'line-a', d: pathD(sa, upto) }));
+    svg.appendChild(DS.svg('path', { class: 'line-b', d: pathD(sb, upto) }));
+    sa.forEach((p, i) => {
+      if (upto >= 0 && i > upto) return;
+      const dot = DS.svg('circle', { class: `dot a${upto >= 0 && i <= upto ? ' on' : upto < 0 ? ' on' : ''}`, cx: xOf(p.n), cy: yOf(p.ms) });
+      svg.appendChild(dot);
+    });
+    sb.forEach((p, i) => {
+      if (upto >= 0 && i > upto) return;
+      const dot = DS.svg('circle', { class: `dot b${upto >= 0 && i <= upto ? ' on' : upto < 0 ? ' on' : ''}`, cx: xOf(p.n), cy: yOf(p.ms) });
+      svg.appendChild(dot);
+    });
+  if (upto >= 0 && upto < sa.length) {
+      const p = sa[upto];
+      svg.appendChild(DS.svg('circle', { class: 'cursor', cx: xOf(p.n), cy: yOf(p.ms), r: 7 }));
+      svg.classList.add('playing');
+    }
+    const xLbl = DS.svg('text', { class: 'axis', x: W / 2, y: H - 2, 'text-anchor': 'middle' });
+    xLbl.textContent = tr('r.scale.x');
+    svg.appendChild(xLbl);
+    const yLbl = DS.svg('text', { class: 'axis', x: 12, y: PT + ph / 2, 'text-anchor': 'middle', transform: `rotate(-90,12,${PT + ph / 2})` });
+    yLbl.textContent = tr('r.scale.y');
+    svg.appendChild(yLbl);
+    scaleSvg.innerHTML = '';
+    scaleSvg.appendChild(svg);
+    const la = scaleEl.querySelector('[data-scale-leg="a"]');
+    const lb = scaleEl.querySelector('[data-scale-leg="b"]');
+    if (la) la.textContent = `${tr('nav.' + ui.a.value)} (${BIG_O[ui.a.value][op]})`;
+    if (lb) lb.textContent = `${tr('nav.' + ui.b.value)} (${BIG_O[ui.b.value][op]})`;
+  }
+
+  async function playScale(op) {
+    const my = ++scaleAnimId;
+    ui.scaleOp = op;
+    scaleTabs?.querySelectorAll('.scale-tab').forEach((t) => t.classList.toggle('active', t.dataset.op === op));
+    for (let i = 0; i < SCALE_NS.length; i++) {
+      if (my !== scaleAnimId) return;
+      drawScale(op, i);
+      await DS.sleep(280);
+    }
+    await DS.sleep(120);
+    if (my === scaleAnimId) drawScale(op, -1);
+  }
+
+  async function playAllScale() {
+    for (const op of OPS) {
+      if (DS.cancelled) return;
+      await playScale(op);
+      await DS.sleep(350);
+    }
+  }
+
 
   function newData(n) {
     const pool = Array.from({ length: 90 }, (_, i) => i + 5);
@@ -378,6 +568,7 @@
       lane.steps = counted;
       lane.stepsEl.textContent = stepsText(counted);
       lane.fill.style.width = `${(counted / total) * 100}%`;
+      refreshChart(true);
       await DS.sleep(STEP_MS);
     }
     lane.end = performance.now() - t0;
@@ -414,6 +605,9 @@
     const op = ui.op.value;
     const p = targetPos(n);
     buildLanes();
+    lanes.forEach((l) => { l.steps = 0; l.liveMs = 0; });
+    mountChart();
+    refreshChart(true);
     const plans = lanes.map((lane) => plan(lane.struct, op, lane.items, p));
     const counts = plans.map((pl) => pl.steps.filter((s) => !s.free).length);
     const maxSteps = Math.max(...counts);
@@ -423,7 +617,7 @@
     let ticking = true;
     const tick = () => {
       if (!ticking) return;
-      lanes.forEach((lane) => { if (lane.end == null) lane.timeEl.textContent = fmtTime(performance.now() - t0); });
+      lanes.forEach((lane, i) => { if (lane.end == null) { lane.liveMs = performance.now() - t0; lane.timeEl.textContent = fmtTime(lane.liveMs); } refreshChart(true); });
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -445,7 +639,9 @@
     }
     DS.log(resultEl.textContent, 'ok');
     lastRun = { op, p, n, tStep: STEP_MS / DS.speed, lanes: lanes.map((l, i) => ({ struct: l.struct, steps: counts[i], vars: plans[i].vars, measured: l.end })) };
+    refreshChart(false);
     renderFormula();
+    drawScale(op, -1);
     await DS.sleep(200);
     await bench();
   });
@@ -711,6 +907,8 @@
     if (DS.busy) return;
     lastRun = null;
     buildLanes();
+    mountChart();
+    drawScale(ui?.scaleOp || ui?.op?.value || 'search', -1);
     renderFormula();
     benchEl.innerHTML = '';
     benchEl.appendChild(benchHead());
@@ -726,9 +924,11 @@
       stage.className = 'stage plain';
       lanesEl = h('div', { class: 'lanes' });
       resultEl = h('div', { class: 'race-result' });
+      chartEl = h('div', {});
       formulaEl = h('div', { class: 'card race-panel' });
       benchEl = h('div', { class: 'card race-panel' });
-      stage.append(lanesEl, resultEl, formulaEl, benchEl);
+      scaleEl = h('div', {});
+      stage.append(lanesEl, resultEl, chartEl, formulaEl, benchEl, scaleEl);
 
       const opt = (sel, values, labelKey) => { sel.innerHTML = ''; values.forEach((v) => sel.appendChild(h('option', { value: v }, tr(labelKey(v))))); };
       ui = DS.controls([
@@ -761,9 +961,10 @@
       ui.case.value = 'middle';
       ui.n.value = '10';
       ui.N.value = '10000';
-      ['a', 'b', 'op', 'case'].forEach((k) => ui[k].addEventListener('change', resetView));
+      ['a', 'b', 'op', 'case'].forEach((k) => ui[k].addEventListener('change', () => { ui.scaleOp = ui.op.value; resetView(); }));
       ui.n.addEventListener('change', () => { newData(Number(ui.n.value)); resetView(); });
       newData(10);
+      mountScale();
       resetView();
     },
     resize() { if (!DS.busy && lanes.length) lanes.filter((l) => l.struct === 'tree').forEach(renderTree); },

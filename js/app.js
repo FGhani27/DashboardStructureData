@@ -48,6 +48,11 @@
       DS.setLang(b.dataset.lang);
       route();
     }));
+  document.querySelectorAll('.theme-btn').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (b.dataset.theme === DS.theme) return;
+      DS.setTheme(b.dataset.theme);
+    }));
   DS.applyStatic();
 
   document.getElementById('clearLog').addEventListener('click', DS.clearLog);

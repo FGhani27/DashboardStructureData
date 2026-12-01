@@ -110,6 +110,8 @@ Below the race there are two panels:
 Other features:
 
 - **Two languages: English and Bahasa Indonesia.** Switch with the `EN` / `ID` toggle in the top bar. The choice is saved in the browser, and Indonesian is picked automatically when the browser language is Indonesian.
+- **Dark and light theme.** Dark keeps the original glass look; light uses a white-and-blue palette. Toggle with **Dark** / **Light** in the top bar; the choice is saved in the browser.
+- **Speed Race charts.** A live bar chart grows during each race (steps and stopwatch time). Below that, an animated line chart shows how predicted animation time scales with **n** for every operation (access, search, insert, delete).
 - Speed slider (0.25x to 3x) that applies to every animation
 - Pseudocode panel with the current line highlighted
 - Big-O complexity chips for each structure, plus a cheat sheet on the overview page
