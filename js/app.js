@@ -58,5 +58,35 @@
   document.getElementById('clearLog').addEventListener('click', DS.clearLog);
   window.addEventListener('hashchange', route);
   window.addEventListener('resize', () => current && current.resize && current.resize());
+
+  (function topbarOnScroll() {
+    const bar = document.querySelector('.topbar');
+    if (!bar) return;
+    let lastY = window.scrollY;
+    let ticking = false;
+    const MIN = 72;
+    const DELTA = 10;
+    function update() {
+      const y = window.scrollY;
+      if (y <= MIN) {
+        bar.classList.remove('is-hidden', 'is-revealed');
+      } else if (y - lastY > DELTA) {
+        bar.classList.add('is-hidden');
+        bar.classList.remove('is-revealed');
+      } else if (lastY - y > DELTA) {
+        bar.classList.remove('is-hidden');
+        bar.classList.add('is-revealed');
+      }
+      lastY = y;
+      ticking = false;
+    }
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    }, { passive: true });
+  })();
+
   route();
 })();
