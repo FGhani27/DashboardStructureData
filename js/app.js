@@ -1,0 +1,49 @@
+(function () {
+  const stage = document.getElementById('stage');
+  const bottom = document.getElementById('bottom');
+  let current = null;
+
+  function show(id) {
+    const view = DS.views[id] || DS.views.overview;
+    if (current && current.unmount) current.unmount();
+    DS.runId++;
+    DS.setBusy(false);
+    current = view;
+
+    stage.className = 'stage';
+    stage.innerHTML = '';
+    stage.removeAttribute('style');
+    document.getElementById('controls').innerHTML = '';
+    DS.clearLog();
+    DS.code('', []);
+    bottom.classList.toggle('hidden', !!view.noBottom);
+
+    document.querySelectorAll('.nav-item').forEach((a) => {
+      a.classList.toggle('active', a.dataset.view === view.id);
+      if (a.dataset.view === view.id) a.scrollIntoView({ block: 'nearest', inline: 'center' });
+    });
+    document.title = `${view.title} — DS Visualizer`;
+    DS.head(view);
+    view.mount(stage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function route() {
+    show(location.hash.replace('#', '') || 'overview');
+  }
+
+  const speed = document.getElementById('speed');
+  const speedOut = document.getElementById('speedOut');
+  function applySpeed() {
+    DS.speed = Number(speed.value);
+    speedOut.textContent = `${DS.speed}x`;
+    document.documentElement.style.setProperty('--dur', `${Math.round(DS.dur())}ms`);
+  }
+  speed.addEventListener('input', applySpeed);
+  applySpeed();
+
+  document.getElementById('clearLog').addEventListener('click', DS.clearLog);
+  window.addEventListener('hashchange', route);
+  window.addEventListener('resize', () => current && current.resize && current.resize());
+  route();
+})();
