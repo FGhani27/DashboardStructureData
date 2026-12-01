@@ -79,6 +79,15 @@ body {
   display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted);
   padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel);
 }
+.lang-switch {
+  display: flex; padding: 3px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border);
+}
+.lang-btn {
+  height: 30px; padding: 0 12px; border-radius: 999px; border: none; background: transparent;
+  font: 700 12px var(--mono); letter-spacing: .06em; color: var(--muted);
+}
+.lang-btn:hover:not(:disabled) { transform: none; color: #fff; background: rgba(255,255,255,.06); }
+.lang-btn.active, .lang-btn.active:hover:not(:disabled) { background: var(--grad); color: #fff; box-shadow: 0 4px 14px rgba(139,92,246,.4); }
 .speed output { font-family: var(--mono); color: var(--text); min-width: 38px; text-align: right; }
 input[type="range"] { accent-color: var(--violet); width: 120px; }
 
@@ -565,6 +574,9 @@ button.tiny { height: 24px; padding: 0 8px; font-size: 11px; margin-left: auto; 
   .guide { grid-template-columns: 1fr; }
   .topbar { padding: 12px 16px; }
   .brand-text small { display: none; }
+  .speed > span { display: none; }
+  .speed input[type="range"] { width: 70px; }
+  .topbar-right { gap: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

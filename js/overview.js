@@ -1,22 +1,16 @@
 (function () {
-  const { h } = DS;
+  const { h, t } = DS;
 
   const cards = {
     Linear: [
-      { id: 'array', title: 'Array', text: 'Contiguous memory slots addressed by index. Instant access, costly inserts in the middle.',
-        art: () => h('div', { class: 'mini-arr' }, h('span'), h('span'), h('span'), h('span'), h('span')) },
-      { id: 'linkedlist', title: 'Linked List', text: 'Nodes scattered in memory, each pointing to the next. Cheap inserts, sequential access.',
-        art: () => h('div', { class: 'mini-ll' }, h('span'), h('i'), h('span'), h('i'), h('span'), h('i'), h('span')) },
-      { id: 'stack', title: 'Stack', text: 'Last-In, First-Out. Push and pop only at the top — like a pile of plates or the call stack.',
-        art: () => h('div', { class: 'mini-stack' }, h('span'), h('span'), h('span'), h('span')) },
-      { id: 'queue', title: 'Queue', text: 'First-In, First-Out. Enqueue at the rear, dequeue at the front — like a line at a ticket booth.',
-        art: () => h('div', { class: 'mini-q' }, ...Array.from({ length: 8 }, () => h('span'))) },
+      { id: 'array', art: () => h('div', { class: 'mini-arr' }, h('span'), h('span'), h('span'), h('span'), h('span')) },
+      { id: 'linkedlist', art: () => h('div', { class: 'mini-ll' }, h('span'), h('i'), h('span'), h('i'), h('span'), h('i'), h('span')) },
+      { id: 'stack', art: () => h('div', { class: 'mini-stack' }, h('span'), h('span'), h('span'), h('span')) },
+      { id: 'queue', art: () => h('div', { class: 'mini-q' }, ...Array.from({ length: 8 }, () => h('span'))) },
     ],
     'Non-Linear': [
-      { id: 'tree', title: 'Binary Search Tree', text: 'Hierarchical nodes where left < parent < right. Search, insert and delete in O(log n) when balanced.',
-        art: () => miniTree() },
-      { id: 'graph', title: 'Graph', text: 'Vertices connected by edges in any pattern. Model networks, maps and dependencies; explore with BFS/DFS.',
-        art: () => miniGraph() },
+      { id: 'tree', art: () => miniTree() },
+      { id: 'graph', art: () => miniGraph() },
     ],
   };
 
@@ -29,17 +23,29 @@
   const miniTree = () => miniSvg([[80, 14], [40, 46], [120, 46], [20, 78], [60, 78], [140, 78]], [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5]]);
   const miniGraph = () => miniSvg([[20, 45], [65, 15], [65, 75], [110, 45], [150, 15], [150, 75]], [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [1, 2], [4, 5]]);
 
+  /* Landing page content for the active language; code samples always come from learn.js. */
+  function content() {
+    const base = DS.learn;
+    const loc = DS.learnI18n && DS.learnI18n[DS.lang];
+    if (!loc) return { benefits: base.benefits, structures: base.structures, rows: base.compare.rows, guide: base.guide };
+    return {
+      benefits: base.benefits.map((b, i) => ({ ...b, ...loc.benefits[i] })),
+      structures: base.structures.map((s) => ({ ...s, ...loc.structures[s.id] })),
+      rows: loc.compare,
+      guide: loc.guide,
+    };
+  }
+
   /* ---------- small helpers ---------- */
-  const section = (id, eyebrow, title, intro) =>
+  const section = (id, key, intro = true) =>
     h('section', { class: 'ov-section', id: 'ov-' + id },
-      h('div', { class: 'ov-eyebrow' }, eyebrow),
-      h('h2', { class: 'ov-h2' }, title),
-      intro ? h('p', { class: 'ov-intro' }, intro) : null);
+      h('div', { class: 'ov-eyebrow' }, t(`o.${key}.eyebrow`)),
+      h('h2', { class: 'ov-h2' }, t(`o.${key}.title`)),
+      intro ? h('p', { class: 'ov-intro' }, t(`o.${key}.intro`)) : null);
 
   function badgeClass(o) {
     if (/O\(1\)/.test(o)) return 'b-fast';
-    if (/log/.test(o)) return 'b-good';
-    if (/deg/.test(o)) return 'b-good';
+    if (/log|deg/.test(o)) return 'b-good';
     return 'b-slow';
   }
   const badge = (o) => h('code', { class: 'o-badge ' + badgeClass(o) }, o);
@@ -62,48 +68,45 @@
 
   /* ---------- sections ---------- */
   function jumpNav() {
-    const items = [['what', 'What is it?'], ['why', 'Why use it?'], ['explore', 'Visualizers'], ['deep', 'Deep dive & code'], ['compare', 'Comparison'], ['choose', 'Which to use?']];
-    return h('div', { class: 'jump-nav' }, ...items.map(([id, label]) => h('button', { type: 'button', class: 'jump', onclick: () => scrollTo(id) }, label)));
+    const ids = ['what', 'why', 'explore', 'deep', 'compare', 'choose'];
+    return h('div', { class: 'jump-nav' }, ...ids.map((id) => h('button', { type: 'button', class: 'jump', onclick: () => scrollTo(id) }, t('o.jump.' + id))));
   }
 
   function whatSection() {
-    const s = section('what', 'Basics', 'What is a data structure?');
+    const s = section('what', 'what', false);
     s.appendChild(h('div', { class: 'what-grid' },
       h('div', { class: 'card what-card' },
-        h('p', {}, 'A ', h('b', {}, 'data structure'), ' is a way of storing and organising data in memory so it can be used efficiently. ' +
-          'It defines how values are arranged, how they relate to each other, and which operations — access, search, insert, delete — are cheap or expensive.'),
-        h('p', {}, 'Think of a library. Books stacked randomly on the floor still hold the same information, but finding one takes forever. ' +
-          'Put them on numbered shelves (an array), in a catalogue sorted by title (a tree), or link related topics together (a graph), and the same task becomes fast.'),
-        h('div', { class: 'formula' }, h('span', {}, 'Program'), h('i', {}, '='), h('span', {}, 'Data structures'), h('i', {}, '+'), h('span', {}, 'Algorithms')),
-        h('p', { class: 'muted' }, 'Niklaus Wirth, the creator of Pascal, used this as the title of his famous book: choosing how to store data is half of programming.')),
+        h('p', {}, t('o.what.p1a'), h('b', {}, t('o.what.p1b')), t('o.what.p1c')),
+        h('p', {}, t('o.what.p2')),
+        h('div', { class: 'formula' }, h('span', {}, t('o.what.program')), h('i', {}, '='), h('span', {}, t('o.what.ds')), h('i', {}, '+'), h('span', {}, t('o.what.algo'))),
+        h('p', { class: 'muted' }, t('o.what.wirth'))),
       h('div', { class: 'type-col' },
         h('div', { class: 'card type-card' },
           h('div', { class: 'type-art' }, h('div', { class: 'mini-ll' }, h('span'), h('i'), h('span'), h('i'), h('span'), h('i'), h('span'))),
-          h('h3', {}, 'Linear'),
-          h('p', {}, 'Elements form a sequence: each one has a single "previous" and "next". Easy to traverse from start to end.'),
-          h('div', { class: 'tags' }, ...['Array', 'Linked List', 'Stack', 'Queue'].map((t) => h('span', { class: 'tag' }, t)))),
+          h('h3', {}, t('o.linear')),
+          h('p', {}, t('o.linear.text')),
+          h('div', { class: 'tags' }, ...['array', 'linkedlist', 'stack', 'queue'].map((id) => h('span', { class: 'tag' }, t('nav.' + id))))),
         h('div', { class: 'card type-card' },
           h('div', { class: 'type-art' }, miniTree()),
-          h('h3', {}, 'Non-linear'),
-          h('p', {}, 'Elements form a hierarchy or a network: one element can connect to many others. Great for relationships.'),
-          h('div', { class: 'tags' }, ...['Tree', 'Binary Search Tree', 'Graph'].map((t) => h('span', { class: 'tag' }, t)))))));
+          h('h3', {}, t('o.nonlinear')),
+          h('p', {}, t('o.nonlinear.text')),
+          h('div', { class: 'tags' }, ...[t('o.tree'), t('nav.tree'), t('nav.graph')].map((x) => h('span', { class: 'tag' }, x)))))));
     return s;
   }
 
-  function whySection() {
-    const s = section('why', 'Motivation', 'Why use data structures?',
-      'The same data can be stored in many ways. The structure you choose decides how fast your program runs, how much memory it uses and how easy the code is to write.');
-    s.appendChild(h('div', { class: 'benefit-grid' }, ...DS.learn.benefits.map((b, i) =>
+  function whySection(c) {
+    const s = section('why', 'why');
+    s.appendChild(h('div', { class: 'benefit-grid' }, ...c.benefits.map((b, i) =>
       h('div', { class: 'card benefit', style: `animation-delay:${i * 60}ms` },
         h('div', { class: 'benefit-ico' }, b.ico), h('h3', {}, b.title), h('p', {}, b.text)))));
 
     const race = h('div', { class: 'card race' },
       h('div', { class: 'race-head' },
-        h('div', {}, h('h3', {}, 'Why it matters: find 1 name among 1,000,000'), h('p', { class: 'muted' }, 'Worst-case number of comparisons.')),
-        h('button', { type: 'button', class: 'primary', onclick: () => runRace(race) }, 'Run race')),
-      raceRow('Unsorted array / linked list — linear search', 'O(n)', 1000000, 'slow'),
-      raceRow('Balanced binary search tree — halve every step', 'O(log n)', 20, 'good'),
-      raceRow('Array access when you already know the index', 'O(1)', 1, 'fast'));
+        h('div', {}, h('h3', {}, t('o.race.title')), h('p', { class: 'muted' }, t('o.race.sub'))),
+        h('button', { type: 'button', class: 'primary', onclick: () => runRace(race) }, t('o.race.run'))),
+      raceRow(t('o.race.linear'), 'O(n)', 1000000, 'slow'),
+      raceRow(t('o.race.bst'), 'O(log n)', 20, 'good'),
+      raceRow(t('o.race.index'), 'O(1)', 1, 'fast'));
     s.appendChild(race);
     return s;
   }
@@ -119,34 +122,35 @@
     const rows = [...card.querySelectorAll('.race-row')];
     const dur = 2600;
     const start = performance.now();
+    const locale = DS.lang === 'id' ? 'id-ID' : 'en-US';
     rows.forEach((r) => (r.querySelector('.race-bar').style.width = '0%'));
     function frame(now) {
-      const t = Math.min(1, (now - start) / dur);
+      const p = Math.min(1, (now - start) / dur);
       rows.forEach((r) => {
         const steps = Number(r.dataset.steps);
-        const local = Math.min(1, t * (steps === 1000000 ? 1 : 6));
+        const local = Math.min(1, p * (steps === 1000000 ? 1 : 6));
         const k = 1 - Math.pow(1 - local, 3);
         r.querySelector('.race-bar').style.width = `${Math.max(0.6, (steps / 1000000) * 100) * k}%`;
         const n = Math.round(steps * k);
-        r.querySelector('.race-num').textContent = `${n.toLocaleString('en-US')} step${n === 1 ? '' : 's'}`;
+        r.querySelector('.race-num').textContent = `${n.toLocaleString(locale)} ${t(n === 1 ? 'o.race.step1' : 'o.race.stepN')}`;
       });
-      if (t < 1 && card.isConnected) requestAnimationFrame(frame);
+      if (p < 1 && card.isConnected) requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
   }
 
   function exploreSection() {
-    const s = section('explore', 'Interactive', 'Watch them in action', 'Open a visualizer to run every operation step by step, with pseudocode and a log.');
+    const s = section('explore', 'explore');
     let delay = 0;
     for (const [group, list] of Object.entries(cards)) {
-      s.appendChild(h('div', { class: 'ov-section-title' }, `${group} data structures`));
+      s.appendChild(h('div', { class: 'ov-section-title' }, t('o.group.' + group)));
       const grid = h('div', { class: 'ov-grid' });
       list.forEach((c) => {
         grid.appendChild(h('a', { class: 'ov-card', href: '#' + c.id, style: `animation-delay:${delay}ms` },
           h('div', { class: 'ov-art' }, c.art()),
-          h('h3', {}, c.title),
-          h('p', {}, c.text),
-          h('span', { class: 'go' }, 'Open visualizer →')));
+          h('h3', {}, t('nav.' + c.id)),
+          h('p', {}, t('o.card.' + c.id)),
+          h('span', { class: 'go' }, t('o.open'))));
         delay += 60;
       });
       s.appendChild(grid);
@@ -155,12 +159,11 @@
   }
 
   let selectTab;
-  function deepSection() {
-    const s = section('deep', 'Deep dive', 'Why each structure is important — and how to use it in a real project',
-      'Pick a structure to see why it matters, where you meet it in real software, and a working JavaScript implementation of a real use case.');
+  function deepSection(c) {
+    const s = section('deep', 'deep');
     const tabs = h('div', { class: 'tabs', role: 'tablist' });
     const panel = h('div', { class: 'card deep-panel' });
-    const list = DS.learn.structures;
+    const list = c.structures;
     const buttons = list.map((st) => {
       const b = h('button', { type: 'button', class: 'tab', role: 'tab', onclick: () => selectTab(st.id) }, st.title);
       tabs.appendChild(b);
@@ -182,69 +185,66 @@
   function renderDeep(st) {
     const codeEl = h('pre', { class: 'code-block' });
     codeEl.innerHTML = highlight(st.code);
-    const copy = h('button', { type: 'button', class: 'ghost tiny copy' }, 'Copy');
+    const copy = h('button', { type: 'button', class: 'ghost tiny copy' }, t('o.copy'));
     copy.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(st.code); copy.textContent = 'Copied!'; }
-      catch { copy.textContent = 'Select & copy'; }
-      setTimeout(() => (copy.textContent = 'Copy'), 1500);
+      try { await navigator.clipboard.writeText(st.code); copy.textContent = t('o.copied'); }
+      catch { copy.textContent = t('o.copyFail'); }
+      setTimeout(() => (copy.textContent = t('o.copy')), 1500);
     });
     return h('div', { class: 'deep' },
       h('div', { class: 'deep-head' },
         h('div', {}, h('h3', {}, st.title), h('div', { class: 'tagline' }, st.tagline)),
-        h('a', { class: 'btn-link', href: '#' + st.id }, 'Open visualizer →')),
+        h('a', { class: 'btn-link', href: '#' + st.id }, t('o.open'))),
       h('div', { class: 'deep-grid' },
         h('div', { class: 'deep-text' },
-          h('h4', {}, 'Why it is important'),
+          h('h4', {}, t('o.deep.why')),
           h('p', {}, st.why),
           h('div', { class: 'pros-cons' },
-            h('div', {}, h('h4', { class: 'pro' }, 'Strengths'), h('ul', { class: 'pc pro' }, ...st.strengths.map((x) => h('li', {}, x)))),
-            h('div', {}, h('h4', { class: 'con' }, 'Trade-offs'), h('ul', { class: 'pc con' }, ...st.weaknesses.map((x) => h('li', {}, x))))),
-          h('h4', {}, 'Where it is used in real life'),
-          h('div', { class: 'uses' }, ...st.uses.map(([t, d]) => h('div', { class: 'use' }, h('b', {}, t), h('span', {}, d))))),
+            h('div', {}, h('h4', { class: 'pro' }, t('o.deep.strengths')), h('ul', { class: 'pc pro' }, ...st.strengths.map((x) => h('li', {}, x)))),
+            h('div', {}, h('h4', { class: 'con' }, t('o.deep.tradeoffs')), h('ul', { class: 'pc con' }, ...st.weaknesses.map((x) => h('li', {}, x))))),
+          h('h4', {}, t('o.deep.uses')),
+          h('div', { class: 'uses' }, ...st.uses.map(([title, d]) => h('div', { class: 'use' }, h('b', {}, title), h('span', {}, d))))),
         h('div', { class: 'deep-code' },
           h('div', { class: 'code-head' }, h('span', { class: 'dot violet' }), h('span', {}, st.caseTitle), copy),
           codeEl)));
   }
 
-  function compareSection() {
-    const s = section('compare', 'Comparison', 'Add, delete, insert and search compared',
-      'Average time complexity of each operation. n = number of elements, V = vertices, E = edges, deg = number of neighbours.');
-    const { cols, rows } = DS.learn.compare;
+  function compareSection(c) {
+    const s = section('compare', 'cmp');
     const cell = (v) => (Array.isArray(v)
       ? h('td', {}, ...v.map(([label, o]) => h('div', { class: 'op' }, badge(o), label ? h('span', { class: 'op-l' }, label) : null)))
       : h('td', { class: 'note' }, v));
     const table = h('table', { class: 'compare-table big' },
-      h('thead', {}, h('tr', {}, h('th', {}, 'Structure'), ...cols.map((c) => h('th', {}, c)))),
-      h('tbody', {}, ...rows.map(([name, ...rest]) => h('tr', {}, h('td', { class: 'name' }, name), ...rest.map(cell)))));
+      h('thead', {}, h('tr', {}, h('th', {}, t('o.cmp.structure')), ...t('o.cmp.cols').map((col) => h('th', {}, col)))),
+      h('tbody', {}, ...c.rows.map(([name, ...rest]) => h('tr', {}, h('td', { class: 'name' }, name), ...rest.map(cell)))));
     s.appendChild(h('div', { class: 'card table-wrap' }, table,
       h('div', { class: 'legend o-legend' },
-        h('span', {}, badge('O(1)'), 'constant — instant'),
-        h('span', {}, badge('O(log n)'), 'logarithmic — very fast'),
-        h('span', {}, badge('O(n)'), 'linear — grows with data'),
-        h('span', { class: 'muted' }, '* amortised: occasionally the array resizes'))));
+        h('span', {}, badge('O(1)'), t('o.lg.const')),
+        h('span', {}, badge('O(log n)'), t('o.lg.log')),
+        h('span', {}, badge('O(n)'), t('o.lg.lin')),
+        h('span', { class: 'muted' }, t('o.lg.amort')))));
     return s;
   }
 
-  function chooseSection() {
-    const s = section('choose', 'Cheat sheet', 'Which one should I use?');
-    s.appendChild(h('div', { class: 'guide' }, ...DS.learn.guide.map(([need, use]) => {
-      const st = DS.learn.structures.find((x) => x.title === use);
-      return h('button', { type: 'button', class: 'guide-row', onclick: () => { selectTab(st.id); scrollTo('deep'); } },
-        h('span', { class: 'need' }, need), h('span', { class: 'arrow-r' }, '→'), h('span', { class: 'use-it' }, use));
+  function chooseSection(c) {
+    const s = section('choose', 'choose', false);
+    s.appendChild(h('div', { class: 'guide' }, ...c.guide.map(([need, id]) => {
+      const st = c.structures.find((x) => x.id === id);
+      return h('button', { type: 'button', class: 'guide-row', onclick: () => { selectTab(id); scrollTo('deep'); } },
+        h('span', { class: 'need' }, need), h('span', { class: 'arrow-r' }, '→'), h('span', { class: 'use-it' }, st.title));
     })));
     return s;
   }
 
   DS.register({
     id: 'overview',
-    title: 'Data Structures, Animated',
-    description:
-      'Learn what data structures are, why every program depends on them, and how arrays, linked lists, stacks, queues, trees and graphs ' +
-      'work — with animations, real-world use cases, working code and a side-by-side comparison.',
+    get title() { return t('o.title'); },
+    get description() { return t('o.desc'); },
     noBottom: true,
     mount(stage) {
       stage.className = 'stage plain';
-      [jumpNav(), whatSection(), whySection(), exploreSection(), deepSection(), compareSection(), chooseSection()]
+      const c = content();
+      [jumpNav(), whatSection(), whySection(c), exploreSection(), deepSection(c), compareSection(c), chooseSection(c)]
         .forEach((el) => stage.appendChild(el));
       setTimeout(() => stage.isConnected && runRace(stage.querySelector('.race')), 600);
     },

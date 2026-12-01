@@ -218,7 +218,7 @@
     const raw = input.value.trim();
     const n = Number(raw);
     if (raw === '' || !Number.isInteger(n) || n < min || n > max) {
-      DS.toast(`Enter a whole number for ${label} (${min} to ${max})`);
+      DS.toast(DS.t('num.invalid', { label: DS.t('w.' + label), min, max }));
       input.focus();
       return null;
     }
@@ -258,7 +258,7 @@
   DS.head = function (view) {
     const head = document.getElementById('viewHead');
     head.innerHTML = '';
-    head.appendChild(DS.h('div', { class: 'eyebrow' }, view.group ? `${view.group} data structure` : 'Learn by watching'));
+    head.appendChild(DS.h('div', { class: 'eyebrow' }, DS.t(view.group ? 'head.' + view.group : 'head.learn')));
     head.appendChild(DS.h('h1', {}, view.title));
     head.appendChild(DS.h('p', {}, view.description));
     if (view.complexity) {

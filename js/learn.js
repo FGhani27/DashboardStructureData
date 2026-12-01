@@ -344,7 +344,6 @@ console.log(net.degrees('Ani', 'Eka')); // 3`,
 
     /* Complexity classes drive the colour of each badge. */
     compare: {
-      cols: ['Access', 'Search', 'Insert', 'Delete', 'Memory', 'Best for'],
       rows: [
         ['Array', [['by index', 'O(1)']], [['unsorted', 'O(n)'], ['sorted', 'O(log n)']],
           [['end', 'O(1)*'], ['start / middle', 'O(n)']], [['end', 'O(1)'], ['start / middle', 'O(n)']],
@@ -366,12 +365,12 @@ console.log(net.degrees('Ani', 'Eka')); // 3`,
     },
 
     guide: [
-      ['I need item #k instantly', 'Array'],
-      ['I add and remove items all the time', 'Linked List'],
-      ['I need to undo or go back', 'Stack'],
-      ['I must process things in arrival order', 'Queue'],
-      ['I need data sorted and searchable', 'Binary Search Tree'],
-      ['My data is about relationships', 'Graph'],
+      ['I need item #k instantly', 'array'],
+      ['I add and remove items all the time', 'linkedlist'],
+      ['I need to undo or go back', 'stack'],
+      ['I must process things in arrival order', 'queue'],
+      ['I need data sorted and searchable', 'tree'],
+      ['My data is about relationships', 'graph'],
     ],
   };
 })();

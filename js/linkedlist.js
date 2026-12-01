@@ -1,5 +1,5 @@
 (function () {
-  const { h } = DS;
+  const { h, t } = DS;
   const MAX = 9;
   let items, track, ui;
   const NULL = { id: 'null' };
@@ -74,14 +74,14 @@
     items = Array.from({ length: 5 }, () => ({ id: DS.uid(), v: DS.rand(1, 99) }));
     track.innerHTML = '';
     render();
-    DS.log('Created a list with 5 random nodes');
+    DS.log(t('ll.created'));
   }
 
   async function insertAt(i, x) {
-    if (items.length >= MAX) return DS.toast(`Keep it readable: max ${MAX} nodes`);
+    if (items.length >= MAX) return DS.toast(t('ll.max', { n: MAX }));
     clearMarks();
     DS.code(i === 0 ? 'O(1)' : 'O(n)', CODE.insert);
-    DS.line(0); DS.log(`Insert ${x} at position ${i}`);
+    DS.line(0); DS.log(t('ll.insertStart', { x, i }));
     await DS.step(0.4);
     const node = { id: DS.uid(), v: x };
     if (i === 0) {
@@ -90,7 +90,7 @@
       box(node).classList.add('new'); setPtr(node, 'node');
       await DS.step();
       DS.line(3); arrow(node).classList.add('hot');
-      DS.log('node.next = head, then head = node', 'ok');
+      DS.log(t('ll.headOk'), 'ok');
       await DS.step(1.5); clearMarks();
       return;
     }
@@ -131,19 +131,19 @@
 
   const remove = () => DS.run(async () => {
     const x = getX(); if (x === null) return;
-    if (!items.length) return DS.toast('List is empty');
+    if (!items.length) return DS.toast(t('ll.empty'));
     clearMarks();
     DS.code('O(n)', CODE.remove);
     DS.line(1); box(items[0]).classList.add('compare'); setPtr(items[0], 'head');
     await DS.step();
     if (items[0].v === x) {
       DS.line(2); box(items[0]).classList.replace('compare', 'remove');
-      DS.log(`Head holds ${x}: head = head.next`);
+      DS.log(t('ll.headHolds', { x }));
       await DS.step();
       const gone = items.shift();
       await DS.leave(itemEl(gone));
       render(); clearMarks();
-      DS.log(`Deleted ${x}`, 'ok');
+      DS.log(t('ll.deleted', { x }), 'ok');
       return;
     }
     box(items[0]).classList.remove('compare');
@@ -153,7 +153,7 @@
     await DS.step(0.6);
     while (prev + 1 < items.length) {
       DS.line(4); box(items[prev + 1]).classList.add('compare'); arrow(items[prev]).classList.add('hot');
-      DS.log(`Check prev.next = ${items[prev + 1].v}`);
+      DS.log(t('ll.check', { v: items[prev + 1].v }));
       await DS.step(0.7);
       if (items[prev + 1].v === x) break;
       DS.line(5);
@@ -165,19 +165,19 @@
       await DS.step(0.5);
     }
     if (prev + 1 >= items.length) {
-      DS.line(6); DS.log(`${x} not found`, 'warn');
+      DS.line(6); DS.log(t('ll.notFound', { x }), 'warn');
       await DS.step(1.2); clearMarks();
       return;
     }
     const target = items[prev + 1];
     box(target).classList.replace('compare', 'remove');
-    DS.line(7); DS.log(`prev.next = ${items[prev + 2] ? items[prev + 2].v : 'NULL'} (skip ${x})`);
+    DS.line(7); DS.log(t('ll.skip', { v: items[prev + 2] ? items[prev + 2].v : 'NULL', x }));
     await DS.step();
     items.splice(prev + 1, 1);
     await DS.leave(itemEl(target));
     render();
     await DS.step(0.6); clearMarks();
-    DS.log(`Deleted ${x}`, 'ok');
+    DS.log(t('ll.deleted', { x }), 'ok');
   });
 
   const search = () => DS.run(async () => {
@@ -192,7 +192,7 @@
       await DS.step(0.5);
       if (items[i].v === x) {
         box(items[i]).classList.replace('compare', 'found');
-        DS.log(`Found ${x} after ${i + 1} hop(s)`, 'ok');
+        DS.log(t('ll.found', { x, n: i + 1 }), 'ok');
         await DS.step(2); clearMarks();
         return;
       }
@@ -201,35 +201,35 @@
       await DS.step(0.5);
       arrow(items[i]).classList.remove('hot');
     }
-    DS.line(5); DS.log(`Reached NULL — ${x} not in list`, 'warn');
+    DS.line(5); DS.log(t('ll.reachedNull', { x }), 'warn');
     await DS.step(1.5); clearMarks();
   });
 
   DS.register({
     id: 'linkedlist',
     group: 'Linear',
-    title: 'Singly Linked List',
-    description:
-      'A linked list is a chain of nodes. Each node stores a value and a pointer to the next node, so nodes can live anywhere in memory. ' +
-      'Inserting at the head is instant, but reaching the k-th node means following k pointers from the head.',
-    complexity: [['Access', 'O(n)'], ['Search', 'O(n)'], ['Insert head', 'O(1)'], ['Insert at i', 'O(n)'], ['Delete', 'O(n)']],
+    get title() { return t('ll.title'); },
+    get description() { return t('ll.desc'); },
+    get complexity() {
+      return [[t('op.access'), 'O(n)'], [t('op.search'), 'O(n)'], [t('op.insertHead'), 'O(1)'], [t('op.insertAt'), 'O(n)'], [t('op.delete'), 'O(n)']];
+    },
     mount(stage) {
       track = h('div', { class: 'll-track' });
       stage.appendChild(track);
       ui = DS.controls([
-        { type: 'input', id: 'value', placeholder: 'value', value: DS.rand(1, 99), enter: insTail },
-        { type: 'input', id: 'index', placeholder: 'position' },
+        { type: 'input', id: 'value', placeholder: t('w.value'), value: DS.rand(1, 99), enter: insTail },
+        { type: 'input', id: 'index', placeholder: t('w.position') },
         '|',
-        { label: 'Insert head', variant: 'primary', onClick: insHead },
-        { label: 'Insert tail', onClick: insTail },
-        { label: 'Insert at position', onClick: insIdx },
-        { label: 'Delete value', variant: 'danger', onClick: remove },
-        { label: 'Search', onClick: search },
+        { label: t('btn.insertHead'), variant: 'primary', onClick: insHead },
+        { label: t('btn.insertTail'), onClick: insTail },
+        { label: t('btn.insertAt'), onClick: insIdx },
+        { label: t('btn.deleteValue'), variant: 'danger', onClick: remove },
+        { label: t('btn.search'), onClick: search },
         '|',
-        { label: 'Random', variant: 'ghost', onClick: () => !DS.busy && randomFill() },
+        { label: t('btn.random'), variant: 'ghost', onClick: () => !DS.busy && randomFill() },
       ]);
       randomFill();
-      DS.code('', ['// Each node = [ data | next ].', '// The last node points to NULL.']);
+      DS.code('', [t('ll.hint1'), t('ll.hint2')]);
     },
   });
 })();
