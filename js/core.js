@@ -244,8 +244,7 @@
         const el = DS.h('select', { id: 'in-' + s.id, 'aria-label': s.label });
         (s.options || []).forEach((o) => el.appendChild(DS.h('option', { value: o }, o)));
         refs[s.id] = el;
-        if (s.label) bar.appendChild(DS.h('label', { class: 'lbl', for: 'in-' + s.id }, s.label));
-        bar.appendChild(el);
+        bar.appendChild(s.label ? DS.h('span', { class: 'ctl' }, DS.h('label', { class: 'lbl', for: 'in-' + s.id }, s.label), el) : el);
       } else {
         const el = DS.h('button', { type: 'button', class: s.variant || '', onclick: s.onClick }, s.label);
         refs[s.id || s.label] = el;

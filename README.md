@@ -9,6 +9,10 @@ Every operation highlights the matching line of pseudocode, writes a step log, a
 
 **Live demo:** https://fghani27.github.io/MCS101-StructureData/ (active once GitHub Pages is enabled, see below)
 
+| Assignment | Name | NIM |
+| --- | --- | --- |
+| MCS101 — Topics In Programming | Fajar Abdul Ghani | 20260804022 |
+
 <p align="center">
   <img src="assets/demo.gif" alt="Demo of the visualizer: array insert and search, linked list insert, stack push/pop, queue, BST insert and in-order traversal, graph BFS" width="100%" />
 </p>
@@ -94,6 +98,15 @@ The landing page explains what data structures are and why they matter. It inclu
 | Non-linear | **Binary Search Tree** | insert, search, delete (leaf, one child, two children via in-order successor), pre-order, in-order, post-order and level-order traversal |
 | Non-linear | **Graph** | BFS, DFS, shortest path (unweighted), add/remove edges and nodes, drag nodes around, live adjacency list, queue/stack view |
 
+### Speed Race: compare two data structures
+
+The **Speed Race** menu (`#race`) puts two structures side by side, for example Linked List vs Queue, or the other way round with the ⇄ swap button. Pick an operation (access by position, search, insert at front, insert at end, delete) and a target position (front, middle, end, random). Both lanes animate the same task one step per tick while a stopwatch times each lane, and the one with fewer steps wins.
+
+Below the race there are two panels:
+
+- **Formula calculation.** For each lane: the exact step formula (for example `steps = p + 1` for a linked list search or `steps = 2(n − p) − 1` for reaching an element in a stack), the values substituted in, `T = steps × t_step` worked out in milliseconds, the measured stopwatch time next to it, and how the step count grows at n = 1,000,000.
+- **Real-time calculation.** The same operation runs on real JavaScript implementations with N = 1,000 / 10,000 / 100,000 elements. It is repeated R times and timed with `performance.now()`, then shown as total time, average = total ÷ R, operations per second, and the measured speed-up next to the speed-up the formula predicts.
+
 Other features:
 
 - **Two languages: English and Bahasa Indonesia.** Switch with the `EN` / `ID` toggle in the top bar. The choice is saved in the browser, and Indonesian is picked automatically when the browser language is Indonesian.
@@ -133,12 +146,13 @@ js/i18n.js          English / Indonesian UI strings and the language switch (DS.
 js/app.js           Hash router (#array, #tree, ...), speed and language controls
 js/learn.js         Landing page content: explanations, real-world uses, implementations, comparison data
 js/learn-id.js      Indonesian translation of the landing page content
-js/overview.js      Landing page: what/why sections, search race, deep-dive tabs, comparison table, guide
+js/overview.js      Landing page: identity card, what/why sections, search race, deep-dive tabs, comparison table, guide
 js/array.js         Array visualizer
 js/linkedlist.js    Linked list visualizer
 js/stack.js         Stack visualizer
 js/queue.js         Queue visualizer
 js/tree.js          Binary search tree visualizer (SVG, tweened layout)
 js/graph.js         Graph visualizer (SVG, BFS / DFS / shortest path)
+js/race.js          Speed Race: two structures side by side, stopwatches, formula and real benchmark
 assets/             Favicon, animated README banner and demo GIF
 ```
