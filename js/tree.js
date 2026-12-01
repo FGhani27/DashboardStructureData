@@ -1,5 +1,6 @@
 (function () {
   const { h } = DS;
+  const tr = DS.t;
   const R = 22;
   const MAX_DEPTH = 5;
   let root, svg, edgeLayer, nodeLayer, stageEl, out, ui;
@@ -182,14 +183,14 @@
     const x = DS.num(ui.value, 'value', 1, 99);
     if (x === null) return;
     const d = depthFor(x);
-    if (d > MAX_DEPTH) return DS.toast(`Tree would get deeper than ${MAX_DEPTH} levels — try another value`);
-    clearMarks(); setOutput('Insert path:');
+    if (d > MAX_DEPTH) return DS.toast(tr('t.tooDeep', { n: MAX_DEPTH }));
+    clearMarks(); setOutput(tr('t.insertPath'));
     DS.code('O(h)', CODE.insert);
     DS.line(1); await DS.step(0.4);
     if (!root) {
       bstInsert(x); await relayout();
       cls(root, 'new'); addOut(x);
-      DS.log(`Tree was empty → ${x} becomes the root`, 'ok');
+      DS.log(tr('t.emptyRoot', { x }), 'ok');
       return;
     }
     DS.line(2);
@@ -200,7 +201,7 @@
       DS.line(4);
       if (x === cur.v) {
         cls(cur, 'found');
-        DS.log(`${x} already exists — BSTs here keep values unique`, 'warn');
+        DS.log(tr('t.exists', { x }), 'warn');
         await DS.step(1.2); clearMarks();
         return;
       }
@@ -208,14 +209,14 @@
       const left = x < cur.v;
       const side = left ? 'left' : 'right';
       DS.line(left ? 5 : 8);
-      DS.log(`${x} ${left ? '<' : '>'} ${cur.v} → go ${side}`);
+      DS.log(tr('t.go', { x, op: left ? '<' : '>', v: cur.v, side: tr('w.' + side) }));
       await DS.step(0.5);
       if (!cur[side]) {
         DS.line(left ? 6 : 9);
         const node = bstInsert(x);
         await relayout();
         cls(node, 'new'); hotEdge(node); addOut(x);
-        DS.log(`Empty ${side} slot → insert ${x}`, 'ok');
+        DS.log(tr('t.emptySlot', { side: tr('w.' + side), x }), 'ok');
         await DS.step(1.4); clearMarks();
         return;
       }
@@ -238,7 +239,7 @@
       if (cur.v === x) return { cur, parent };
       const left = x < cur.v;
       DS.line(left ? lineMap.left : lineMap.right);
-      DS.log(`${x} ${left ? '<' : '>'} ${cur.v} → go ${left ? 'left' : 'right'}`);
+      DS.log(tr('t.go', { x, op: left ? '<' : '>', v: cur.v, side: tr(left ? 'w.left' : 'w.right') }));
       uncls(cur, 'cur'); cls(cur, 'visited');
       parent = cur;
       cur = left ? cur.left : cur.right;
@@ -251,14 +252,14 @@
   const search = () => DS.run(async () => {
     const x = DS.num(ui.value, 'value', 1, 99);
     if (x === null) return;
-    clearMarks(); setOutput('Search path:');
+    clearMarks(); setOutput(tr('t.searchPath'));
     DS.code('O(h)', CODE.search);
     const { cur } = await walkTo(x, { start: 1, loop: 2, eq: 3, left: 4, right: 5 });
     if (cur) {
       uncls(cur, 'cur'); cls(cur, 'found');
-      DS.log(`Found ${x}`, 'ok');
+      DS.log(tr('t.found', { x }), 'ok');
     } else {
-      DS.line(6); DS.log(`${x} is not in the tree`, 'warn');
+      DS.line(6); DS.log(tr('t.notInTree', { x }), 'warn');
     }
     await DS.step(2); clearMarks();
   });
@@ -272,12 +273,12 @@
   const remove = () => DS.run(async () => {
     const x = DS.num(ui.value, 'value', 1, 99);
     if (x === null) return;
-    clearMarks(); setOutput('Delete path:');
+    clearMarks(); setOutput(tr('t.deletePath'));
     DS.code('O(h)', CODE.remove);
     DS.line(1);
     const { cur: node, parent } = await walkTo(x, { start: 1, loop: 1, eq: 1, left: 1, right: 1 });
     if (!node) {
-      DS.log(`${x} not found — nothing to delete`, 'warn');
+      DS.log(tr('t.delNotFound', { x }), 'warn');
       await DS.step(1.2); clearMarks();
       return;
     }
@@ -285,19 +286,19 @@
     const kids = (node.left ? 1 : 0) + (node.right ? 1 : 0);
     if (kids === 0) {
       DS.line(2); await DS.step(0.5);
-      DS.line(3); DS.log(`${x} is a leaf → just remove it`);
+      DS.line(3); DS.log(tr('t.leaf', { x }));
       await fadeOut(node);
       unlink(node, parent, null);
     } else if (kids === 1) {
       const child = node.left || node.right;
       DS.line(4); await DS.step(0.5);
-      DS.line(5); DS.log(`${x} has one child (${child.v}) → child takes its place`);
+      DS.line(5); DS.log(tr('t.oneChild', { x, c: child.v }));
       cls(child, 'cmp');
       await fadeOut(node);
       unlink(node, parent, child);
     } else {
       DS.line(6); await DS.step(0.5);
-      DS.line(7); DS.log(`${x} has two children → find in-order successor`);
+      DS.line(7); DS.log(tr('t.twoChildren', { x }));
       let sp = node, s = node.right;
       hotEdge(s); cls(s, 'cmp');
       await DS.step(0.6);
@@ -310,7 +311,7 @@
       uncls(s, 'cmp'); cls(s, 'found');
       DS.log(`Successor = ${s.v}`);
       await DS.step();
-      DS.line(8); DS.log(`Copy ${s.v} into the node holding ${x}`);
+      DS.line(8); DS.log(tr('t.copy', { s: s.v, x }));
       node.v = s.v;
       nodeEls.get(node.id).querySelector('text').textContent = s.v;
       uncls(node, 'del'); cls(node, 'new');
@@ -320,17 +321,17 @@
       unlink(s, sp, s.right);
     }
     await relayout();
-    DS.log(`Deleted ${x}`, 'ok');
+    DS.log(tr('t.deleted', { x }), 'ok');
     await DS.step(1); clearMarks(); setOutput('');
   });
 
   const traverse = (kind) => () => DS.run(async () => {
-    if (!root) return DS.toast('Tree is empty');
+    if (!root) return DS.toast(tr('t.empty'));
     clearMarks();
     const names = { pre: 'Pre-order', in: 'In-order', post: 'Post-order', level: 'Level-order' };
     setOutput(`${names[kind]}:`);
     DS.code('O(n)', CODE[kind]);
-    DS.log(`${names[kind]} traversal started`);
+    DS.log(tr('t.travStart', { name: names[kind] }));
     if (kind === 'level') {
       const q = [root];
       DS.line(1); await DS.step(0.4);
@@ -355,7 +356,7 @@
           DS.line(2 + i);
           if (order[i] === 'visit') {
             uncls(n, 'cur'); cls(n, 'visited'); addOut(n.v);
-            DS.log(`visit ${n.v}`);
+            DS.log(tr('t.visit', { v: n.v }));
             await DS.step(0.5);
           } else {
             const c = n[order[i]];
@@ -385,17 +386,17 @@
     [...vals].forEach((v) => depthFor(v) >= 0 && depthFor(v) <= 4 && bstInsert(v));
     relayout(false);
     setOutput('');
-    DS.log(`Built a BST with ${count()} nodes`);
+    DS.log(tr('t.built', { n: count() }));
   }
 
   DS.register({
     id: 'tree',
     group: 'Non-Linear',
-    title: 'Binary Search Tree',
-    description:
-      'A tree is a hierarchy: one root, and every node can have children. In a binary search tree each node has at most two children, ' +
-      'with smaller values on the left and larger values on the right, so each comparison discards half of the remaining tree.',
-    complexity: [['Search', 'O(log n)'], ['Insert', 'O(log n)'], ['Delete', 'O(log n)'], ['Traversal', 'O(n)'], ['Worst (skewed)', 'O(n)']],
+    get title() { return tr('t.title'); },
+    get description() { return tr('t.desc'); },
+    get complexity() {
+      return [[tr('op.search'), 'O(log n)'], [tr('op.insert'), 'O(log n)'], [tr('op.delete'), 'O(log n)'], [tr('op.traversal'), 'O(n)'], [tr('op.worst'), 'O(n)']];
+    },
     mount(stage) {
       stageEl = stage;
       stage.classList.add('svg-host');
@@ -409,19 +410,19 @@
       nodeEls = new Map(); edgeEls = new Map(); pos = new Map();
       ui = DS.controls([
         { type: 'input', id: 'value', placeholder: '1-99', value: DS.rand(1, 99), enter: insert },
-        { label: 'Insert', variant: 'primary', onClick: insert },
-        { label: 'Delete', variant: 'danger', onClick: remove },
-        { label: 'Search', onClick: search },
+        { label: tr('btn.insert'), variant: 'primary', onClick: insert },
+        { label: tr('btn.delete'), variant: 'danger', onClick: remove },
+        { label: tr('btn.search'), onClick: search },
         '|',
         { label: 'Pre-order', onClick: traverse('pre') },
         { label: 'In-order', variant: 'ok', onClick: traverse('in') },
         { label: 'Post-order', onClick: traverse('post') },
         { label: 'Level-order', onClick: traverse('level') },
         '|',
-        { label: 'Random', variant: 'ghost', onClick: randomTree },
+        { label: tr('btn.random'), variant: 'ghost', onClick: randomTree },
       ]);
       randomTree();
-      DS.code('', ['// left subtree  <  node  <  right subtree', '// Try In-order: it prints values sorted!']);
+      DS.code('', [tr('t.hint1'), tr('t.hint2')]);
     },
     resize() { if (stageEl && !DS.busy) relayout(false); },
   });

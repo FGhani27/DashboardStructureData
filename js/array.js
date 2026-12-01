@@ -1,5 +1,5 @@
 (function () {
-  const { h } = DS;
+  const { h, t } = DS;
   const MAX = 12;
   let items, track, ui;
 
@@ -21,7 +21,7 @@
   function render() {
     if (!items.length) {
       track.innerHTML = '';
-      track.appendChild(h('div', { class: 'empty-hint' }, 'Array is empty — insert a value'));
+      track.appendChild(h('div', { class: 'empty-hint' }, t('a.empty')));
       return;
     }
     track.querySelector('.empty-hint')?.remove();
@@ -38,7 +38,7 @@
     items = Array.from({ length: 8 }, () => ({ id: DS.uid(), v: DS.rand(1, 99) }));
     track.innerHTML = '';
     render();
-    DS.log('Filled array with 8 random values');
+    DS.log(t('a.filled'));
   }
 
   const access = () => DS.run(async () => {
@@ -47,28 +47,28 @@
     clearMarks();
     DS.code('O(1)', CODE.access);
     DS.line(0); await DS.step(0.5);
-    DS.line(1); DS.log(`address = 0x1000 + ${i} × 4 = 0x${(0x1000 + i * 4).toString(16)}`);
+    DS.line(1); DS.log(t('a.address', { i, addr: '0x' + (0x1000 + i * 4).toString(16) }));
     await DS.step();
     DS.line(2); mark(items[i], 'found');
-    DS.log(`arr[${i}] = ${items[i].v} — one step, no matter how big the array is`, 'ok');
+    DS.log(t('a.accessOk', { i, v: items[i].v }), 'ok');
     await DS.step(1.5); clearMarks();
   });
 
   const insert = () => DS.run(async () => {
-    if (items.length >= MAX) return DS.toast(`Array is full (capacity ${MAX})`);
+    if (items.length >= MAX) return DS.toast(t('a.full', { n: MAX }));
     const x = DS.num(ui.value, 'value');
     if (x === null) return;
     let i = ui.index.value.trim() === '' ? items.length : DS.num(ui.index, 'index', 0, items.length);
     if (i === null) return;
     clearMarks();
     DS.code('O(n)', CODE.insert);
-    DS.line(0); DS.log(`Insert ${x} at index ${i}`);
+    DS.line(0); DS.log(t('a.insertStart', { x, i }));
     items.push(GAP); render();
     await DS.step(0.5);
     for (let j = items.length - 2; j >= i; j--) {
       DS.line(1); mark(items[j], 'active');
       await DS.step(0.4);
-      DS.line(2); DS.log(`Shift arr[${j}] = ${items[j].v} → arr[${j + 1}]`);
+      DS.line(2); DS.log(t('a.shift', { j, v: items[j].v, k: j + 1 }));
       [items[j], items[j + 1]] = [items[j + 1], items[j]];
       render();
       await DS.step(0.5);
@@ -79,17 +79,17 @@
     items[i] = it;
     render(); mark(it, 'new');
     await DS.step();
-    DS.line(4); DS.log(`Inserted ${x} at [${i}], size = ${items.length}`, 'ok');
+    DS.line(4); DS.log(t('a.inserted', { x, i, n: items.length }), 'ok');
     await DS.step(); clearMarks();
   });
 
   const remove = () => DS.run(async () => {
-    if (!items.length) return DS.toast('Array is empty');
+    if (!items.length) return DS.toast(t('a.isEmpty'));
     const i = DS.num(ui.index, 'index', 0, items.length - 1);
     if (i === null) return;
     clearMarks();
     DS.code('O(n)', CODE.remove);
-    DS.line(1); mark(items[i], 'remove'); DS.log(`Remove arr[${i}] = ${items[i].v}`);
+    DS.line(1); mark(items[i], 'remove'); DS.log(t('a.removeStart', { i, v: items[i].v }));
     await DS.step();
     const gone = items[i];
     await DS.leave(track.querySelector(`[data-key="${gone.id}"]`));
@@ -98,7 +98,7 @@
     for (let j = i; j < items.length - 1; j++) {
       DS.line(2); mark(items[j + 1], 'active');
       await DS.step(0.4);
-      DS.line(3); DS.log(`Shift arr[${j + 1}] = ${items[j + 1].v} → arr[${j}]`);
+      DS.line(3); DS.log(t('a.shift', { j: j + 1, v: items[j + 1].v, k: j }));
       [items[j], items[j + 1]] = [items[j + 1], items[j]];
       render();
       await DS.step(0.5);
@@ -107,7 +107,7 @@
     items.pop();
     render();
     DS.line(4); await DS.step(0.5);
-    DS.line(5); DS.log(`Removed ${gone.v}, size = ${items.length}`, 'ok');
+    DS.line(5); DS.log(t('a.removed', { v: gone.v, n: items.length }), 'ok');
     if (!items.length) render();
   });
 
@@ -119,17 +119,17 @@
     for (let i = 0; i < items.length; i++) {
       DS.line(1); mark(items[i], 'compare');
       await DS.step(0.5);
-      DS.line(2); DS.log(`Compare arr[${i}] = ${items[i].v} with ${x}`);
+      DS.line(2); DS.log(t('a.compare', { i, v: items[i].v, x }));
       await DS.step(0.5);
       if (items[i].v === x) {
         unmark(items[i], 'compare'); mark(items[i], 'found');
-        DS.line(3); DS.log(`Found ${x} at index ${i}`, 'ok');
+        DS.line(3); DS.log(t('a.found', { x, i }), 'ok');
         await DS.step(2); clearMarks();
         return;
       }
       unmark(items[i], 'compare'); mark(items[i], 'dim');
     }
-    DS.line(4); DS.log(`${x} not found → return -1`, 'warn');
+    DS.line(4); DS.log(t('a.notFound', { x }), 'warn');
     await DS.step(1.5); clearMarks();
   });
 
@@ -146,7 +146,7 @@
         await DS.step(0.5);
         DS.line(3);
         if (items[j].v > items[j + 1].v) {
-          DS.line(4); DS.log(`${items[j].v} > ${items[j + 1].v} → swap`);
+          DS.line(4); DS.log(t('a.swap', { a: items[j].v, b: items[j + 1].v }));
           [items[j], items[j + 1]] = [items[j + 1], items[j]];
           render();
           swapped = true;
@@ -158,36 +158,36 @@
       if (!swapped) break;
     }
     items.forEach((it) => mark(it, 'done'));
-    DS.log('Array sorted', 'ok');
+    DS.log(t('a.sorted'), 'ok');
     await DS.step(1.5); clearMarks();
   });
 
   DS.register({
     id: 'array',
     group: 'Linear',
-    title: 'Array',
-    description:
-      'An array stores elements in contiguous memory, so the address of any element is base + index × size. ' +
-      'That makes reading by index instant, but inserting or deleting in the middle forces every later element to shift.',
-    complexity: [['Access', 'O(1)'], ['Search', 'O(n)'], ['Insert', 'O(n)'], ['Delete', 'O(n)'], ['Append', 'O(1)*']],
+    get title() { return t('a.title'); },
+    get description() { return t('a.desc'); },
+    get complexity() {
+      return [[t('op.access'), 'O(1)'], [t('op.search'), 'O(n)'], [t('op.insert'), 'O(n)'], [t('op.delete'), 'O(n)'], [t('op.append'), 'O(1)*']];
+    },
     mount(stage) {
       track = h('div', { class: 'array-track' });
       stage.appendChild(track);
       ui = DS.controls([
-        { type: 'input', id: 'value', placeholder: 'value', value: DS.rand(1, 99), enter: insert },
-        { type: 'input', id: 'index', placeholder: 'index' },
+        { type: 'input', id: 'value', placeholder: t('w.value'), value: DS.rand(1, 99), enter: insert },
+        { type: 'input', id: 'index', placeholder: t('w.index') },
         '|',
-        { label: 'Insert', variant: 'primary', onClick: insert },
-        { label: 'Remove at index', variant: 'danger', onClick: remove },
-        { label: 'Access [i]', onClick: access },
-        { label: 'Search', onClick: search },
-        { label: 'Bubble sort', variant: 'ok', onClick: sort },
+        { label: t('btn.insert'), variant: 'primary', onClick: insert },
+        { label: t('btn.removeAt'), variant: 'danger', onClick: remove },
+        { label: t('btn.access'), onClick: access },
+        { label: t('btn.search'), onClick: search },
+        { label: t('btn.sort'), variant: 'ok', onClick: sort },
         '|',
-        { label: 'Random', variant: 'ghost', onClick: () => !DS.busy && randomFill() },
+        { label: t('btn.random'), variant: 'ghost', onClick: () => !DS.busy && randomFill() },
       ]);
       items = [];
       randomFill();
-      DS.code('', ['// Pick an operation above to see its pseudocode.', '// Leave "index" empty on Insert to append.']);
+      DS.code('', [t('a.hint1'), t('a.hint2')]);
     },
   });
 })();

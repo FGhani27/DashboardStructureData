@@ -1,5 +1,6 @@
 (function () {
   const { h } = DS;
+  const tr = DS.t;
   const R = 22;
   const MAX_NODES = 12;
   const LETTERS = 'ABCDEFGHIJKL';
@@ -119,7 +120,7 @@
     frontierEl.innerHTML = '';
     list.forEach((id) => frontierEl.appendChild(h('span', {}, id)));
   }
-  function resetPanels(title = 'Queue / Stack') {
+  function resetPanels(title = tr('g.frontier')) {
     showFrontier(title, []);
     orderEl.innerHTML = '';
   }
@@ -140,20 +141,20 @@
   /* ---------- algorithms ---------- */
   const bfs = () => DS.run(async () => {
     const s = ui.start.value;
-    clearMarks(); resetPanels('Queue (front → rear)');
+    clearMarks(); resetPanels(tr('g.queue'));
     DS.code('O(V + E)', CODE.bfs);
-    DS.log(`BFS from ${s}: explore level by level`);
+    DS.log(tr('g.bfsStart', { s }));
     const visited = new Set([s]);
     const q = [s];
-    DS.line(1); cls(s, 'queued'); showFrontier('Queue (front → rear)', q);
+    DS.line(1); cls(s, 'queued'); showFrontier(tr('g.queue'), q);
     await DS.step();
     while (q.length) {
       DS.line(2); await DS.step(0.25);
       const u = q.shift();
-      DS.line(3); showFrontier('Queue (front → rear)', q);
+      DS.line(3); showFrontier(tr('g.queue'), q);
       uncls(u, 'queued'); cls(u, 'cur'); hlAdj(u);
       await DS.step(0.6);
-      DS.line(4); addOrder(u); DS.log(`visit ${u}`);
+      DS.line(4); addOrder(u); DS.log(tr('t.visit', { v: u }));
       await DS.step(0.4);
       for (const v of neighbors(u)) {
         DS.line(5); edge(u, v).classList.add('hot');
@@ -163,8 +164,8 @@
           DS.line(7);
           visited.add(v); q.push(v);
           cls(v, 'queued'); edge(u, v).setAttribute('class', 't-edge tree');
-          showFrontier('Queue (front → rear)', q);
-          DS.log(`  discover ${v} → enqueue`);
+          showFrontier(tr('g.queue'), q);
+          DS.log(tr('g.discover', { v }));
           await DS.step(0.5);
         } else {
           edge(u, v).classList.remove('hot');
@@ -173,30 +174,30 @@
       uncls(u, 'cur'); cls(u, 'visited');
     }
     hlAdj(null);
-    DS.log(`BFS order: ${[...orderEl.children].map((c) => c.textContent).join(' → ')}`, 'ok');
+    DS.log(tr('g.bfsOrder', { o: [...orderEl.children].map((c) => c.textContent).join(' → ') }), 'ok');
   });
 
   const dfs = () => DS.run(async () => {
     const s = ui.start.value;
-    clearMarks(); resetPanels('Stack (bottom → top)');
+    clearMarks(); resetPanels(tr('g.stack'));
     DS.code('O(V + E)', CODE.dfs);
-    DS.log(`DFS from ${s}: go as deep as possible first`);
+    DS.log(tr('g.dfsStart', { s }));
     const visited = new Set();
     const parent = new Map();
     const stack = [s];
-    DS.line(1); cls(s, 'queued'); showFrontier('Stack (bottom → top)', stack);
+    DS.line(1); cls(s, 'queued'); showFrontier(tr('g.stack'), stack);
     await DS.step();
     while (stack.length) {
       DS.line(2); await DS.step(0.25);
       const u = stack.pop();
-      DS.line(3); showFrontier('Stack (bottom → top)', stack);
+      DS.line(3); showFrontier(tr('g.stack'), stack);
       await DS.step(0.3);
       DS.line(4);
-      if (visited.has(u)) { DS.log(`  ${u} already visited → skip`); await DS.step(0.3); continue; }
+      if (visited.has(u)) { DS.log(tr('g.skip', { u })); await DS.step(0.3); continue; }
       visited.add(u);
       DS.line(5); uncls(u, 'queued'); cls(u, 'cur'); hlAdj(u); addOrder(u);
       if (parent.has(u)) edge(parent.get(u), u).setAttribute('class', 't-edge tree');
-      DS.log(`visit ${u}`);
+      DS.log(tr('t.visit', { v: u }));
       await DS.step(0.6);
       for (const v of neighbors(u).reverse()) {
         DS.line(6);
@@ -204,7 +205,7 @@
           DS.line(7);
           edge(u, v).classList.add('hot');
           stack.push(v); parent.set(v, u); cls(v, 'queued');
-          showFrontier('Stack (bottom → top)', stack);
+          showFrontier(tr('g.stack'), stack);
           await DS.step(0.45);
           if (!edge(u, v).classList.contains('tree')) edge(u, v).classList.remove('hot');
         }
@@ -212,21 +213,21 @@
       uncls(u, 'cur'); cls(u, 'visited');
     }
     hlAdj(null);
-    DS.log(`DFS order: ${[...orderEl.children].map((c) => c.textContent).join(' → ')}`, 'ok');
+    DS.log(tr('g.dfsOrder', { o: [...orderEl.children].map((c) => c.textContent).join(' → ') }), 'ok');
   });
 
   const shortest = () => DS.run(async () => {
     const s = ui.start.value, t = ui.target.value;
-    clearMarks(); resetPanels('Queue (front → rear)');
+    clearMarks(); resetPanels(tr('g.queue'));
     DS.code('O(V + E)', CODE.path);
-    DS.log(`Shortest path ${s} → ${t} (fewest edges)`);
+    DS.log(tr('g.pathStart', { s, t }));
     const parent = new Map([[s, null]]);
     const q = [s];
     DS.line(1); cls(s, 'queued');
     let found = false;
     while (q.length) {
       const u = q.shift();
-      showFrontier('Queue (front → rear)', q);
+      showFrontier(tr('g.queue'), q);
       uncls(u, 'queued'); cls(u, 'cur'); addOrder(u);
       await DS.step(0.45);
       if (u === t) { found = true; DS.line(2); uncls(u, 'cur'); cls(u, 'found'); break; }
@@ -234,14 +235,14 @@
         if (!parent.has(v)) {
           parent.set(v, u); q.push(v);
           cls(v, 'queued'); edge(u, v).setAttribute('class', 't-edge tree');
-          showFrontier('Queue (front → rear)', q);
+          showFrontier(tr('g.queue'), q);
           await DS.step(0.35);
         }
       }
       uncls(u, 'cur'); cls(u, 'visited');
     }
     if (!found) {
-      DS.log(`${t} is unreachable from ${s}`, 'err');
+      DS.log(tr('g.unreachable', { s, t }), 'err');
       return;
     }
     await DS.step(0.6);
@@ -257,37 +258,37 @@
       await DS.step(0.6);
     }
     DS.line(6);
-    showFrontier('Path', path);
-    DS.log(`Path: ${path.join(' → ')} (${path.length - 1} edge${path.length === 2 ? '' : 's'})`, 'ok');
+    showFrontier(tr('g.path'), path);
+    DS.log(tr('g.pathDone', { p: path.join(' → '), n: path.length - 1, edges: tr(path.length === 2 ? 'g.edges1' : 'g.edgesN') }), 'ok');
   });
 
   /* ---------- editing ---------- */
   function addEdge() {
     if (DS.busy) return;
     const a = ui.from.value, b = ui.to.value;
-    if (a === b) return DS.toast('Pick two different nodes');
+    if (a === b) return DS.toast(tr('g.pickTwo'));
     const k = key(a, b);
-    if (edgeSet.has(k)) return DS.toast(`Edge ${a}–${b} already exists`);
+    if (edgeSet.has(k)) return DS.toast(tr('g.edgeExists', { a, b }));
     edgeSet.add(k); build();
     edge(a, b).setAttribute('class', 't-edge hot');
-    DS.log(`Added edge ${a} — ${b}`, 'ok');
+    DS.log(tr('g.edgeAdded', { a, b }), 'ok');
   }
   function removeEdge() {
     if (DS.busy) return;
     const k = key(ui.from.value, ui.to.value);
-    if (!edgeSet.has(k)) return DS.toast('That edge does not exist');
+    if (!edgeSet.has(k)) return DS.toast(tr('g.noEdge'));
     edgeSet.delete(k); build();
-    DS.log(`Removed edge ${k.replace('|', ' — ')}`, 'warn');
+    DS.log(tr('g.edgeRemoved', { e: k.replace('|', ' — ') }), 'warn');
   }
   function addNode() {
     if (DS.busy) return;
-    if (nodes.length >= MAX_NODES) return DS.toast(`Max ${MAX_NODES} nodes`);
+    if (nodes.length >= MAX_NODES) return DS.toast(tr('g.maxNodes', { n: MAX_NODES }));
     const id = [...LETTERS].find((l) => !nodes.some((n) => n.id === l));
     nodes.push({ id, x: 0.1 + Math.random() * 0.8, y: 0.1 + Math.random() * 0.8 });
     const others = nodes.filter((n) => n.id !== id);
     edgeSet.add(key(id, others[DS.rand(0, others.length - 1)].id));
     build();
-    DS.log(`Added node ${id} (drag it anywhere)`, 'ok');
+    DS.log(tr('g.nodeAdded', { id }), 'ok');
   }
   function randomGraph() {
     if (DS.busy) return;
@@ -305,7 +306,7 @@
       if (a !== b && Math.abs((a % cols) - (b % cols)) <= 1) edgeSet.add(key(LETTERS[a], LETTERS[b]));
     }
     build(); resetPanels();
-    DS.log(`Random connected graph: ${n} vertices, ${edgeSet.size} edges`);
+    DS.log(tr('g.random', { n, e: edgeSet.size }));
   }
   function reset() {
     if (DS.busy) return;
@@ -317,11 +318,9 @@
   DS.register({
     id: 'graph',
     group: 'Non-Linear',
-    title: 'Graph',
-    description:
-      'A graph is a set of vertices connected by edges, with no fixed hierarchy — any vertex can link to any other. ' +
-      'Graphs model road maps, social networks and the web. Breadth-first search explores in rings using a queue; depth-first search dives deep using a stack. Drag the nodes around!',
-    complexity: [['BFS', 'O(V + E)'], ['DFS', 'O(V + E)'], ['Add edge', 'O(1)'], ['Space (adj. list)', 'O(V + E)']],
+    get title() { return tr('g.title'); },
+    get description() { return tr('g.desc'); },
+    get complexity() { return [['BFS', 'O(V + E)'], ['DFS', 'O(V + E)'], [tr('op.addEdge'), 'O(1)'], [tr('op.space'), 'O(V + E)']]; },
     mount(stage) {
       stage.className = 'stage plain';
       host = h('div', { class: 'stage svg-host' });
@@ -332,40 +331,40 @@
       host.appendChild(svg);
 
       adjList = h('ul', { class: 'adj' });
-      frontierTitle = h('div', { class: 'k' }, 'Queue / Stack');
+      frontierTitle = h('div', { class: 'k' }, tr('g.frontier'));
       frontierEl = h('div', { class: 'frontier' });
       orderEl = h('div', { class: 'frontier order' });
       const legend = h('div', { class: 'legend' },
-        h('span', {}, h('i', { style: 'background:#f59e0b' }), 'current'),
-        h('span', {}, h('i', { style: 'background:#06b6d4' }), 'in frontier'),
-        h('span', {}, h('i', { style: 'background:#10b981' }), 'visited'),
-        h('span', {}, h('i', { style: 'background:#f472b6' }), 'path'));
+        h('span', {}, h('i', { style: 'background:#f59e0b' }), tr('g.lg.current')),
+        h('span', {}, h('i', { style: 'background:#06b6d4' }), tr('g.lg.frontier')),
+        h('span', {}, h('i', { style: 'background:#10b981' }), tr('g.lg.visited')),
+        h('span', {}, h('i', { style: 'background:#f472b6' }), tr('g.lg.path')));
       stage.appendChild(h('div', { class: 'graph-layout' }, host,
         h('aside', { class: 'graph-side' },
           h('div', { class: 'info-card' }, frontierTitle, frontierEl),
-          h('div', { class: 'info-card' }, h('div', { class: 'k' }, 'Visit order'), orderEl),
-          h('div', { class: 'info-card' }, h('div', { class: 'k' }, 'Adjacency list'), adjList),
+          h('div', { class: 'info-card' }, h('div', { class: 'k' }, tr('g.order')), orderEl),
+          h('div', { class: 'info-card' }, h('div', { class: 'k' }, tr('g.adj')), adjList),
           h('div', { class: 'info-card' }, legend))));
 
       ui = DS.controls([
-        { type: 'select', id: 'start', label: 'Start' },
+        { type: 'select', id: 'start', label: tr('g.start') },
         { label: 'BFS', variant: 'primary', onClick: bfs },
         { label: 'DFS', variant: 'ok', onClick: dfs },
-        { type: 'select', id: 'target', label: 'Target' },
-        { label: 'Shortest path', onClick: shortest },
+        { type: 'select', id: 'target', label: tr('g.target') },
+        { label: tr('btn.shortest'), onClick: shortest },
         '|',
-        { type: 'select', id: 'from', label: 'Edge' },
+        { type: 'select', id: 'from', label: tr('g.edge') },
         { type: 'select', id: 'to' },
         { label: '+ Edge', onClick: addEdge },
         { label: '− Edge', variant: 'danger', onClick: removeEdge },
         { label: '+ Node', onClick: addNode },
         '|',
-        { label: 'Random', variant: 'ghost', onClick: randomGraph },
-        { label: 'Reset', variant: 'ghost', onClick: reset },
+        { label: tr('btn.random'), variant: 'ghost', onClick: randomGraph },
+        { label: tr('btn.reset'), variant: 'ghost', onClick: reset },
       ]);
       ui.start.addEventListener('change', () => !DS.busy && clearMarks());
       reset();
-      DS.code('', ['// Vertices: A, B, C ...   Edges: undirected', '// Choose a start vertex, then run BFS or DFS.']);
+      DS.code('', [tr('g.hint1'), tr('g.hint2')]);
     },
     resize() { if (host) draw(); },
   });

@@ -1,5 +1,5 @@
 (function () {
-  const { h } = DS;
+  const { h, t } = DS;
   const CAP = 8;
   let items, tube, ui, sizeV, topV, lastV;
 
@@ -31,7 +31,7 @@
     DS.code('O(1)', CODE.push);
     DS.line(1); await DS.step(0.5);
     if (items.length >= CAP) {
-      DS.line(2); DS.log(`Stack Overflow — capacity is ${CAP}`, 'err');
+      DS.line(2); DS.log(t('st.overflow', { n: CAP }), 'err');
       tube.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 300, iterations: 2 });
       return;
     }
@@ -51,7 +51,7 @@
     DS.code('O(1)', CODE.pop);
     DS.line(1); await DS.step(0.5);
     if (!items.length) {
-      DS.line(2); DS.log('Stack Underflow — nothing to pop', 'err');
+      DS.line(2); DS.log(t('st.underflow'), 'err');
       return;
     }
     const it = items[items.length - 1];
@@ -67,10 +67,10 @@
   const peek = () => DS.run(async () => {
     DS.code('O(1)', CODE.peek);
     DS.line(1); await DS.step(0.4);
-    if (!items.length) return DS.log('Stack is empty', 'warn');
+    if (!items.length) return DS.log(t('st.empty'), 'warn');
     const it = items[items.length - 1];
     DS.line(2); box(it).classList.add('found');
-    DS.log(`peek() → ${it.v} (not removed)`, 'ok');
+    DS.log(t('st.peeked', { v: it.v }), 'ok');
     lastV.textContent = `peek() = ${it.v}`;
     await DS.step(1.5);
     box(it)?.classList.remove('found');
@@ -82,17 +82,15 @@
       await DS.leave(itemEl(it));
       items.pop(); render();
     }
-    DS.log('Stack cleared');
+    DS.log(t('st.cleared'));
   });
 
   DS.register({
     id: 'stack',
     group: 'Linear',
-    title: 'Stack (LIFO)',
-    description:
-      'A stack only lets you touch its top: the last item pushed is the first one popped (Last-In, First-Out). ' +
-      'It powers undo buttons, browser back history, expression parsing and the function call stack.',
-    complexity: [['Push', 'O(1)'], ['Pop', 'O(1)'], ['Peek', 'O(1)'], ['Search', 'O(n)']],
+    get title() { return t('st.title'); },
+    get description() { return t('st.desc'); },
+    get complexity() { return [['Push', 'O(1)'], ['Pop', 'O(1)'], ['Peek', 'O(1)'], [t('op.search'), 'O(n)']]; },
     mount(stage) {
       sizeV = h('div', { class: 'v' });
       topV = h('div', { class: 'v' });
@@ -100,21 +98,21 @@
       tube = h('div', { class: 'stack-tube' });
       stage.appendChild(h('div', { class: 'stack-wrap' }, tube,
         h('div', { class: 'side-info' },
-          h('div', { class: 'info-card' }, h('div', { class: 'k' }, 'Size'), sizeV),
-          h('div', { class: 'info-card' }, h('div', { class: 'k' }, 'Top element'), topV),
-          h('div', { class: 'info-card' }, h('div', { class: 'k' }, 'Last operation'), lastV))));
+          h('div', { class: 'info-card' }, h('div', { class: 'k' }, t('info.size')), sizeV),
+          h('div', { class: 'info-card' }, h('div', { class: 'k' }, t('info.top')), topV),
+          h('div', { class: 'info-card' }, h('div', { class: 'k' }, t('info.last')), lastV))));
       ui = DS.controls([
-        { type: 'input', id: 'value', placeholder: 'value', value: DS.rand(1, 99), enter: push },
+        { type: 'input', id: 'value', placeholder: t('w.value'), value: DS.rand(1, 99), enter: push },
         '|',
         { label: 'Push', variant: 'primary', onClick: push },
         { label: 'Pop', variant: 'danger', onClick: pop },
         { label: 'Peek', onClick: peek },
         '|',
-        { label: 'Clear', variant: 'ghost', onClick: clear },
+        { label: t('btn.clear'), variant: 'ghost', onClick: clear },
       ]);
       items = [12, 7, 33].map((v) => ({ id: DS.uid(), v }));
       render();
-      DS.code('', ['// Only the top of the stack is reachable.', '// push adds on top, pop removes from top.']);
+      DS.code('', [t('st.hint1'), t('st.hint2')]);
     },
   });
 })();

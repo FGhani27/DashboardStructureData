@@ -23,12 +23,16 @@
       </span>
       <span class="brand-text">
         <strong>DS Visualizer</strong>
-        <small>Data structures, animated</small>
+        <small data-i18n="brand.sub">Data structures, animated</small>
       </span>
     </a>
     <div class="topbar-right">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="id">ID</button>
+      </div>
       <label class="speed">
-        <span>Speed</span>
+        <span data-i18n="speed">Speed</span>
         <input id="speed" type="range" min="0.25" max="3" step="0.25" value="1" />
         <output id="speedOut">1x</output>
       </label>
@@ -38,27 +42,27 @@
   <div class="layout">
     <nav class="sidebar" id="sidebar">
       <a href="#overview" data-view="overview" class="nav-item">
-        <span class="nav-ico">◎</span><span>Overview</span>
+        <span class="nav-ico">◎</span><span data-i18n="nav.overview">Overview</span>
       </a>
-      <div class="nav-group">Linear</div>
+      <div class="nav-group" data-i18n="nav.linear">Linear</div>
       <a href="#array" data-view="array" class="nav-item">
-        <span class="nav-ico">▦</span><span>Array</span>
+        <span class="nav-ico">▦</span><span data-i18n="nav.array">Array</span>
       </a>
       <a href="#linkedlist" data-view="linkedlist" class="nav-item">
-        <span class="nav-ico">⇢</span><span>Linked List</span>
+        <span class="nav-ico">⇢</span><span data-i18n="nav.linkedlist">Linked List</span>
       </a>
       <a href="#stack" data-view="stack" class="nav-item">
-        <span class="nav-ico">☰</span><span>Stack</span>
+        <span class="nav-ico">☰</span><span data-i18n="nav.stack">Stack</span>
       </a>
       <a href="#queue" data-view="queue" class="nav-item">
-        <span class="nav-ico">⇶</span><span>Queue</span>
+        <span class="nav-ico">⇶</span><span data-i18n="nav.queue">Queue</span>
       </a>
-      <div class="nav-group">Non-Linear</div>
+      <div class="nav-group" data-i18n="nav.nonlinear">Non-Linear</div>
       <a href="#tree" data-view="tree" class="nav-item">
-        <span class="nav-ico">⋔</span><span>Binary Search Tree</span>
+        <span class="nav-ico">⋔</span><span data-i18n="nav.tree">Binary Search Tree</span>
       </a>
       <a href="#graph" data-view="graph" class="nav-item">
-        <span class="nav-ico">⬡</span><span>Graph</span>
+        <span class="nav-ico">⬡</span><span data-i18n="nav.graph">Graph</span>
       </a>
     </nav>
 
@@ -68,12 +72,12 @@
       <section class="stage" id="stage"></section>
       <section class="bottom" id="bottom">
         <div class="card code-card">
-          <div class="card-title"><span class="dot violet"></span>Pseudocode <em id="codeTitle"></em></div>
+          <div class="card-title"><span class="dot violet"></span><span data-i18n="panel.code">Pseudocode</span> <em id="codeTitle"></em></div>
           <pre id="code" class="code"></pre>
         </div>
         <div class="card log-card">
-          <div class="card-title"><span class="dot cyan"></span>Step log
-            <button class="ghost tiny" id="clearLog" type="button">clear</button>
+          <div class="card-title"><span class="dot cyan"></span><span data-i18n="panel.log">Step log</span>
+            <button class="ghost tiny" id="clearLog" type="button" data-i18n="panel.clear">clear</button>
           </div>
           <ol id="log" class="log"></ol>
         </div>
@@ -84,6 +88,9 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/core.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/learn.js"></script>
+  <script src="js/learn-id.js"></script>
   <script src="js/overview.js"></script>
   <script src="js/array.js"></script>
   <script src="js/linkedlist.js"></script>

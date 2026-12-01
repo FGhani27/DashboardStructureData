@@ -42,6 +42,14 @@
   speed.addEventListener('input', applySpeed);
   applySpeed();
 
+  document.querySelectorAll('.lang-btn').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (b.dataset.lang === DS.lang) return;
+      DS.setLang(b.dataset.lang);
+      route();
+    }));
+  DS.applyStatic();
+
   document.getElementById('clearLog').addEventListener('click', DS.clearLog);
   window.addEventListener('hashchange', route);
   window.addEventListener('resize', () => current && current.resize && current.resize());

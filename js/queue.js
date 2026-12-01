@@ -1,5 +1,5 @@
 (function () {
-  const { h } = DS;
+  const { h, t } = DS;
   const CAP = 8;
   let items, pipe, ui, sizeV, frontV, rearV, lastV;
 
@@ -35,13 +35,13 @@
     if (x === null) return;
     DS.code('O(1)', CODE.enqueue);
     DS.line(1); await DS.step(0.4);
-    if (items.length >= CAP) return DS.log(`Queue is full (capacity ${CAP})`, 'err');
+    if (items.length >= CAP) return DS.log(t('q.full', { n: CAP }), 'err');
     DS.line(2); await DS.step(0.4);
     DS.line(3);
     const it = { id: DS.uid(), v: x };
     items.push(it); render();
     box(it).classList.add('new');
-    DS.line(4); DS.log(`enqueue(${x}) at the rear`, 'ok');
+    DS.line(4); DS.log(t('q.enq', { x }), 'ok');
     lastV.textContent = `enqueue(${x})`;
     ui.value.value = DS.rand(1, 99);
     await DS.step();
@@ -51,21 +51,21 @@
   const dequeue = () => DS.run(async () => {
     DS.code('O(1)', CODE.dequeue);
     DS.line(1); await DS.step(0.4);
-    if (!items.length) return DS.log('Queue is empty — nothing to dequeue', 'err');
+    if (!items.length) return DS.log(t('q.emptyDeq'), 'err');
     const it = items[0];
     DS.line(2); box(it).classList.add('remove');
     await DS.step(0.7);
     DS.line(3);
     await DS.leave(itemEl(it));
     items.shift(); render();
-    DS.line(5); DS.log(`dequeue() → ${it.v}; everyone moves up`, 'ok');
+    DS.line(5); DS.log(t('q.deq', { v: it.v }), 'ok');
     lastV.textContent = `dequeue() = ${it.v}`;
   });
 
   const peek = () => DS.run(async () => {
     DS.code('O(1)', CODE.peek);
     DS.line(1); await DS.step(0.4);
-    if (!items.length) return DS.log('Queue is empty', 'warn');
+    if (!items.length) return DS.log(t('q.empty'), 'warn');
     DS.line(2); box(items[0]).classList.add('found');
     DS.log(`front() → ${items[0].v}`, 'ok');
     lastV.textContent = `front() = ${items[0].v}`;
@@ -78,17 +78,15 @@
       await DS.leave(itemEl(items[0]));
       items.shift(); render();
     }
-    DS.log('Queue cleared');
+    DS.log(t('q.cleared'));
   });
 
   DS.register({
     id: 'queue',
     group: 'Linear',
-    title: 'Queue (FIFO)',
-    description:
-      'A queue adds items at the rear and removes them from the front: the first item in is the first one out (First-In, First-Out). ' +
-      'It is used for task scheduling, print jobs, message buffers and breadth-first search.',
-    complexity: [['Enqueue', 'O(1)'], ['Dequeue', 'O(1)'], ['Front', 'O(1)'], ['Search', 'O(n)']],
+    get title() { return t('q.title'); },
+    get description() { return t('q.desc'); },
+    get complexity() { return [['Enqueue', 'O(1)'], ['Dequeue', 'O(1)'], ['Front', 'O(1)'], [t('op.search'), 'O(n)']]; },
     mount(stage) {
       sizeV = h('div', { class: 'v' });
       frontV = h('div', { class: 'v' });
@@ -97,22 +95,22 @@
       pipe = h('div', { class: 'queue-pipe' });
       stage.appendChild(h('div', { class: 'queue-wrap' }, pipe,
         h('div', { class: 'info-row' },
-          h('div', { class: 'info-card' }, h('div', { class: 'k' }, 'Size'), sizeV),
-          h('div', { class: 'info-card' }, h('div', { class: 'k' }, 'Front'), frontV),
-          h('div', { class: 'info-card' }, h('div', { class: 'k' }, 'Rear'), rearV),
-          h('div', { class: 'info-card' }, h('div', { class: 'k' }, 'Last operation'), lastV))));
+          h('div', { class: 'info-card' }, h('div', { class: 'k' }, t('info.size')), sizeV),
+          h('div', { class: 'info-card' }, h('div', { class: 'k' }, t('info.front')), frontV),
+          h('div', { class: 'info-card' }, h('div', { class: 'k' }, t('info.rear')), rearV),
+          h('div', { class: 'info-card' }, h('div', { class: 'k' }, t('info.last')), lastV))));
       ui = DS.controls([
-        { type: 'input', id: 'value', placeholder: 'value', value: DS.rand(1, 99), enter: enqueue },
+        { type: 'input', id: 'value', placeholder: t('w.value'), value: DS.rand(1, 99), enter: enqueue },
         '|',
         { label: 'Enqueue', variant: 'primary', onClick: enqueue },
         { label: 'Dequeue', variant: 'danger', onClick: dequeue },
-        { label: 'Front', onClick: peek },
+        { label: t('btn.front'), onClick: peek },
         '|',
-        { label: 'Clear', variant: 'ghost', onClick: clear },
+        { label: t('btn.clear'), variant: 'ghost', onClick: clear },
       ]);
       items = [5, 18, 42, 9].map((v) => ({ id: DS.uid(), v }));
       render();
-      DS.code('', ['// Items enter at the rear (right)', '// and leave from the front (left).']);
+      DS.code('', [t('q.hint1'), t('q.hint2')]);
     },
   });
 })();
