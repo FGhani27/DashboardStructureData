@@ -12,6 +12,9 @@
       { id: 'tree', art: () => miniTree() },
       { id: 'graph', art: () => miniGraph() },
     ],
+    Compare: [
+      { id: 'race', art: () => h('div', { class: 'mini-race' }, h('div', {}, h('i'), h('span', {}, '0.42 s')), h('div', {}, h('i'), h('span', {}, '2.94 s'))) },
+    ],
   };
 
   function miniSvg(nodes, edges) {
@@ -67,6 +70,19 @@
   const scrollTo = (id) => document.getElementById('ov-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   /* ---------- sections ---------- */
+  function identityCard() {
+    const field = (label, value, mono) =>
+      h('div', { class: 'id-field' }, h('span', { class: 'id-label' }, label), h('span', { class: 'id-value' + (mono ? ' mono' : '') }, value));
+    return h('div', { class: 'identity' },
+      h('div', { class: 'id-badge' }, h('span', {}, 'MCS'), h('b', {}, '101')),
+      h('div', { class: 'id-main' },
+        h('div', { class: 'id-eyebrow' }, t('id.assignment')),
+        h('div', { class: 'id-course' }, 'MCS101 — Topics In Programming')),
+      h('div', { class: 'id-fields' },
+        field(t('id.name'), 'Fajar Abdul Ghani'),
+        field(t('id.nim'), '20260804022', true)));
+  }
+
   function jumpNav() {
     const ids = ['what', 'why', 'explore', 'deep', 'compare', 'choose'];
     return h('div', { class: 'jump-nav' }, ...ids.map((id) => h('button', { type: 'button', class: 'jump', onclick: () => scrollTo(id) }, t('o.jump.' + id))));
@@ -244,7 +260,7 @@
     mount(stage) {
       stage.className = 'stage plain';
       const c = content();
-      [jumpNav(), whatSection(), whySection(c), exploreSection(), deepSection(c), compareSection(c), chooseSection(c)]
+      [identityCard(), jumpNav(), whatSection(), whySection(c), exploreSection(), deepSection(c), compareSection(c), chooseSection(c)]
         .forEach((el) => stage.appendChild(el));
       setTimeout(() => stage.isConnected && runRace(stage.querySelector('.race')), 600);
     },
