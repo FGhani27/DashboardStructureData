@@ -2,12 +2,12 @@
   <img src="assets/banner.svg" alt="Data Structure Visualizer — animated banner" width="100%" />
 </p>
 
-# DashboardStructureData
+# MCS101-StructureData
 
 An interactive, animated dashboard that shows **how data structures work**, step by step.
 Every operation highlights the matching line of pseudocode, writes a step log, and animates the elements as they move.
 
-**Live demo:** https://fghani27.github.io/DashboardStructureData/ (active once GitHub Pages is enabled, see below)
+**Live demo:** https://fghani27.github.io/MCS101-StructureData/ (active once GitHub Pages is enabled, see below)
 
 <p align="center">
   <img src="assets/demo.gif" alt="Demo of the visualizer: array insert and search, linked list insert, stack push/pop, queue, BST insert and in-order traversal, graph BFS" width="100%" />
@@ -120,7 +120,7 @@ GitHub never runs JavaScript inside a README, so an interactive page can't play 
    1. Open the repository on GitHub and go to **Settings → Pages**.
    2. Under **Build and deployment → Source**, choose **GitHub Actions**.
    3. Push to `main`, or open the **Actions** tab and run **Deploy to GitHub Pages** manually.
-   4. The site will be live at `https://fghani27.github.io/DashboardStructureData/`. You can also add that link to the **About** section, using the gear icon on the repo home page, so it shows at the top of the repository.
+   4. The site will be live at `https://fghani27.github.io/MCS101-StructureData/`. You can also add that link to the **About** section, using the gear icon on the repo home page, so it shows at the top of the repository.
 2. **Animated images in the README (what you see above).** GitHub renders animated GIFs and SVGs that use CSS animations. `assets/banner.svg` is a hand-written animated SVG, and `assets/demo.gif` is a recording of the real app.
 
 ## Project structure
