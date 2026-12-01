@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="Inter, Segoe UI, Roboto, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d0b24"/>
+      <stop offset="60%" stop-color="#090d1e"/>
+      <stop offset="100%" stop-color="#06202d"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="cell" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5b3fd1"/>
+      <stop offset="100%" stop-color="#1f6f8b"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#ffffff" stroke-opacity="0.04"/>
+    </pattern>
+    <style>
+      .title { fill: #fff; font-size: 34px; font-weight: 800; letter-spacing: -0.5px; }
+      .sub { fill: #8a92b2; font-size: 15px; }
+      .lbl { fill: #8a92b2; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; }
+      .val { fill: #fff; font: 600 13px 'JetBrains Mono', monospace; text-anchor: middle; dominant-baseline: central; }
+      .c { fill: url(#cell); stroke: #a78bfa; stroke-opacity: .6; }
+      .arr > g > g { animation: scan 4s ease-in-out infinite; }
+      .arr > g:nth-child(2) > g { animation-delay: .35s; } .arr > g:nth-child(3) > g { animation-delay: .7s; }
+      .arr > g:nth-child(4) > g { animation-delay: 1.05s; } .arr > g:nth-child(5) > g { animation-delay: 1.4s; }
+      @keyframes scan { 0%, 30%, 100% { transform: translateY(0); } 12% { transform: translateY(-10px); } }
+      .arr rect { animation: glow 4s ease-in-out infinite; }
+      .arr g:nth-child(2) rect { animation-delay: .35s; } .arr g:nth-child(3) rect { animation-delay: .7s; }
+      .arr g:nth-child(4) rect { animation-delay: 1.05s; } .arr g:nth-child(5) rect { animation-delay: 1.4s; }
+      @keyframes glow { 0%, 30%, 100% { fill: url(#cell); } 12% { fill: #f59e0b; } }
+      .link { stroke: #6f7aa8; stroke-width: 2; stroke-dasharray: 5 4; animation: dash 1s linear infinite; }
+      @keyframes dash { to { stroke-dashoffset: -9; } }
+      .push { animation: push 3s cubic-bezier(.2,.8,.2,1) infinite; }
+      @keyframes push { 0% { transform: translateY(-70px); opacity: 0; } 25%, 70% { transform: translateY(0); opacity: 1; } 95%, 100% { transform: translateY(-70px); opacity: 0; } }
+      .q { animation: flow 3s linear infinite; }
+      @keyframes flow { from { transform: translateX(34px); } to { transform: translateX(0); } }
+      .tn { animation: visit 4.8s ease-in-out infinite; }
+      .tn:nth-of-type(2) { animation-delay: .6s; } .tn:nth-of-type(3) { animation-delay: 1.2s; }
+      .tn:nth-of-type(4) { animation-delay: 1.8s; } .tn:nth-of-type(5) { animation-delay: 2.4s; }
+      .tn:nth-of-type(6) { animation-delay: 3s; } .tn:nth-of-type(7) { animation-delay: 3.6s; }
+      @keyframes visit { 0%, 20%, 100% { fill: url(#cell); } 8% { fill: #10b981; } }
+      .edge { stroke: #3a4370; stroke-width: 2.5; }
+      .bfs { stroke: #34d399; stroke-width: 3; stroke-dasharray: 80; stroke-dashoffset: 80; animation: draw 4.8s ease-in-out infinite; }
+      .bfs.d2 { animation-delay: .8s; } .bfs.d3 { animation-delay: 1.6s; } .bfs.d4 { animation-delay: 2.4s; } .bfs.d5 { animation-delay: 3.2s; }
+      @keyframes draw { 0% { stroke-dashoffset: 80; } 25%, 75% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+    </style>
+  </defs>
+
+  <rect width="960" height="300" rx="24" fill="url(#bg)"/>
+  <rect width="960" height="300" rx="24" fill="url(#grid)"/>
+  <circle cx="820" cy="-20" r="160" fill="#8b5cf6" opacity=".12"/>
+  <circle cx="80" cy="320" r="140" fill="#22d3ee" opacity=".08"/>
+
+  <text x="40" y="62" class="title">Data Structure <tspan fill="url(#accent)">Visualizer</tspan></text>
+  <text x="40" y="90" class="sub">Array · Linked List · Stack · Queue · Binary Search Tree · Graph — animated step by step</text>
+
+  <!-- Array -->
+  <text x="40" y="140" class="lbl">ARRAY</text>
+  <g class="arr" transform="translate(40,156)">
+    <g><g><rect class="c" width="36" height="36" rx="9"/><text x="18" y="18" class="val">7</text></g></g>
+    <g transform="translate(42,0)"><g><rect class="c" width="36" height="36" rx="9"/><text x="18" y="18" class="val">12</text></g></g>
+    <g transform="translate(84,0)"><g><rect class="c" width="36" height="36" rx="9"/><text x="18" y="18" class="val">25</text></g></g>
+    <g transform="translate(126,0)"><g><rect class="c" width="36" height="36" rx="9"/><text x="18" y="18" class="val">31</text></g></g>
+    <g transform="translate(168,0)"><g><rect class="c" width="36" height="36" rx="9"/><text x="18" y="18" class="val">48</text></g></g>
+  </g>
+
+  <!-- Linked list -->
+  <text x="40" y="222" class="lbl">LINKED LIST</text>
+  <g transform="translate(40,236)">
+    <rect class="c" width="36" height="32" rx="8"/><text x="18" y="16" class="val">3</text>
+    <line x1="38" y1="16" x2="58" y2="16" class="link"/>
+    <rect class="c" x="60" width="36" height="32" rx="8"/><text x="78" y="16" class="val">9</text>
+    <line x1="98" y1="16" x2="118" y2="16" class="link"/>
+    <rect class="c" x="120" width="36" height="32" rx="8"/><text x="138" y="16" class="val">4</text>
+    <line x1="158" y1="16" x2="178" y2="16" class="link"/>
+    <text x="196" y="16" class="val" fill="#8a92b2" style="fill:#8a92b2;font-size:11px">NULL</text>
+  </g>
+
+  <!-- Stack -->
+  <text x="300" y="140" class="lbl">STACK</text>
+  <g transform="translate(300,152)">
+    <path d="M0 0 V116 Q0 124 8 124 H72 Q80 124 80 116 V0" fill="none" stroke="#a78bfa" stroke-opacity=".4" stroke-width="2"/>
+    <rect class="c" x="8" y="96" width="64" height="22" rx="6"/>
+    <rect class="c" x="8" y="70" width="64" height="22" rx="6"/>
+    <rect class="c" x="8" y="44" width="64" height="22" rx="6"/>
+    <rect class="push" x="8" y="18" width="64" height="22" rx="6" fill="#f472b6" fill-opacity=".75"/>
+  </g>
+
+  <!-- Queue -->
+  <text x="410" y="140" class="lbl">QUEUE</text>
+  <g transform="translate(410,170)">
+    <line x1="0" y1="0" x2="170" y2="0" stroke="#22d3ee" stroke-opacity=".4" stroke-width="2"/>
+    <line x1="0" y1="44" x2="170" y2="44" stroke="#22d3ee" stroke-opacity=".4" stroke-width="2"/>
+    <svg x="0" y="0" width="170" height="44">
+      <g class="q">
+        <rect class="c" x="-30" y="8" width="28" height="28" rx="7"/>
+        <rect class="c" x="4" y="8" width="28" height="28" rx="7"/>
+        <rect class="c" x="38" y="8" width="28" height="28" rx="7"/>
+        <rect class="c" x="72" y="8" width="28" height="28" rx="7"/>
+        <rect class="c" x="106" y="8" width="28" height="28" rx="7"/>
+        <rect class="c" x="140" y="8" width="28" height="28" rx="7"/>
+      </g>
+    </svg>
+    <text x="0" y="66" class="lbl" style="font-size:9px">◀ DEQUEUE</text>
+    <text x="170" y="66" class="lbl" style="font-size:9px" text-anchor="end">ENQUEUE ◀</text>
+  </g>
+
+  <!-- Tree -->
+  <text x="620" y="140" class="lbl">BINARY SEARCH TREE</text>
+  <g transform="translate(620,160)">
+    <line class="edge" x1="70" y1="12" x2="35" y2="56"/><line class="edge" x1="70" y1="12" x2="105" y2="56"/>
+    <line class="edge" x1="35" y1="56" x2="15" y2="100"/><line class="edge" x1="35" y1="56" x2="55" y2="100"/>
+    <line class="edge" x1="105" y1="56" x2="85" y2="100"/><line class="edge" x1="105" y1="56" x2="125" y2="100"/>
+    <circle class="tn c" cx="15" cy="100" r="13"/>
+    <circle class="tn c" cx="35" cy="56" r="13"/>
+    <circle class="tn c" cx="55" cy="100" r="13"/>
+    <circle class="tn c" cx="70" cy="12" r="13"/>
+    <circle class="tn c" cx="85" cy="100" r="13"/>
+    <circle class="tn c" cx="105" cy="56" r="13"/>
+    <circle class="tn c" cx="125" cy="100" r="13"/>
+  </g>
+
+  <!-- Graph -->
+  <text x="790" y="140" class="lbl">GRAPH · BFS</text>
+  <g transform="translate(790,160)">
+    <line class="edge" x1="10" y1="56" x2="60" y2="12"/><line class="edge" x1="10" y1="56" x2="60" y2="100"/>
+    <line class="edge" x1="60" y1="12" x2="110" y2="56"/><line class="edge" x1="60" y1="100" x2="110" y2="56"/>
+    <line class="edge" x1="110" y1="56" x2="150" y2="14"/><line class="edge" x1="60" y1="12" x2="60" y2="100"/>
+    <line class="bfs" x1="10" y1="56" x2="60" y2="12"/>
+    <line class="bfs d2" x1="10" y1="56" x2="60" y2="100"/>
+    <line class="bfs d3" x1="60" y1="12" x2="110" y2="56"/>
+    <line class="bfs d4" x1="110" y1="56" x2="150" y2="14"/>
+    <circle class="c" cx="10" cy="56" r="11" fill="#f472b6" style="fill:#be185d"/>
+    <circle class="c" cx="60" cy="12" r="11"/>
+    <circle class="c" cx="60" cy="100" r="11"/>
+    <circle class="c" cx="110" cy="56" r="11"/>
+    <circle class="c" cx="150" cy="14" r="11"/>
+  </g>
+</svg>
