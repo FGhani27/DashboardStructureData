@@ -1,6 +1,9 @@
 /* English / Indonesian UI strings. DS.t(key, params) looks up the active language. */
 (function () {
   const en = {
+    'theme.aria': 'Color theme',
+    'theme.dark': 'Dark',
+    'theme.light': 'Light',
     'nav.compare': 'Comparison',
     'nav.race': 'Speed Race',
     'head.Compare': 'Data structure comparison',
@@ -25,6 +28,19 @@
     'r.winner': 'Winner',
     'r.tie': 'Tie — both need {n} steps',
     'r.winMsg': '{w} wins: {a} vs {b} steps ({x}× fewer), finishing {ms} earlier',
+
+    'r.chart.title': 'Live comparison chart',
+    'r.chart.intro': 'Bars grow while the race runs — steps on top, measured stopwatch time below.',
+    'r.chart.live': 'Live',
+    'r.chart.steps': 'Steps',
+    'r.chart.time': 'Stopwatch time',
+    'r.scale.title': 'Animation time vs data size',
+    'r.scale.intro': 'How predicted animation time grows as n increases, for each operation. Lines use the same step formulas as the race (t_step from the speed slider).',
+    'r.scale.play': 'Animate this operation',
+    'r.scale.playAll': 'Animate all operations',
+    'r.scale.x': 'n (elements)',
+    'r.scale.y': 'T (ms)',
+    'r.scale.note': 'Log-scaled horizontal axis. Points use the current target (front / middle / end / random). BST depth is estimated from n.',
     'r.codeHint': '// p = target position counted from the front (array index, list head, stack bottom, queue front)',
     'r.op.access': 'Access by position',
     'r.op.search': 'Search value',
@@ -289,6 +305,9 @@
   };
 
   const id = {
+    'theme.aria': 'Tema warna',
+    'theme.dark': 'Gelap',
+    'theme.light': 'Terang',
     'nav.compare': 'Perbandingan',
     'nav.race': 'Adu Kecepatan',
     'head.Compare': 'Perbandingan struktur data',
@@ -313,6 +332,19 @@
     'r.winner': 'Pemenang',
     'r.tie': 'Seri — keduanya butuh {n} langkah',
     'r.winMsg': '{w} menang: {a} vs {b} langkah ({x}× lebih sedikit), selesai {ms} lebih cepat',
+
+    'r.chart.title': 'Grafik perbandingan langsung',
+    'r.chart.intro': 'Batang bertambah saat balapan berjalan — langkah di atas, waktu stopwatch di bawah.',
+    'r.chart.live': 'Langsung',
+    'r.chart.steps': 'Langkah',
+    'r.chart.time': 'Waktu stopwatch',
+    'r.scale.title': 'Waktu animasi vs ukuran data',
+    'r.scale.intro': 'Bagaimana waktu animasi prediksi bertambah ketika n bertambah, untuk tiap operasi. Garis memakai rumus langkah yang sama dengan balapan (t_step dari slider kecepatan).',
+    'r.scale.play': 'Animasi operasi ini',
+    'r.scale.playAll': 'Animasi semua operasi',
+    'r.scale.x': 'n (elemen)',
+    'r.scale.y': 'T (ms)',
+    'r.scale.note': 'Sumbu horizontal skala log. Titik memakai target saat ini (depan / tengah / belakang / acak). Kedalaman BST diestimasi dari n.',
     'r.codeHint': '// p = posisi target dihitung dari depan (indeks array, head list, dasar stack, depan queue)',
     'r.op.access': 'Akses berdasarkan posisi',
     'r.op.search': 'Cari nilai',
@@ -589,10 +621,20 @@
   /* Pick the active language from a { en, id } object; other values pass through. */
   DS.L = (v) => (v && typeof v === 'object' && !Array.isArray(v) && 'en' in v ? v[DS.lang] ?? v.en : v);
 
+  const themeSaved = (() => { try { return localStorage.getItem('ds-theme'); } catch { return null; } })();
+  DS.theme = themeSaved === 'light' ? 'light' : 'dark';
+
+  DS.applyTheme = function () {
+    document.documentElement.dataset.theme = DS.theme;
+    document.querySelectorAll('.theme-btn').forEach((b) => b.classList.toggle('active', b.dataset.theme === DS.theme));
+  };
+
   DS.applyStatic = function () {
     document.documentElement.lang = DS.lang;
     document.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = DS.t(el.dataset.i18n)));
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => el.setAttribute('aria-label', DS.t(el.dataset.i18nAria)));
     document.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('active', b.dataset.lang === DS.lang));
+    DS.applyTheme();
   };
 
   DS.setLang = function (lang) {
@@ -601,4 +643,13 @@
     try { localStorage.setItem('ds-lang', lang); } catch {}
     DS.applyStatic();
   };
+
+  DS.setTheme = function (theme) {
+    if (theme !== 'light' && theme !== 'dark') return;
+    DS.theme = theme;
+    try { localStorage.setItem('ds-theme', theme); } catch {}
+    DS.applyTheme();
+  };
+
+  DS.applyTheme();
 })();
