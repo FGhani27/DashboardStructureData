@@ -96,6 +96,7 @@ The landing page explains what data structures are and why they matter. It inclu
 
 Other features:
 
+- **Two languages: English and Bahasa Indonesia.** Switch with the `EN` / `ID` toggle in the top bar. The choice is saved in the browser, and Indonesian is picked automatically when the browser language is Indonesian.
 - Speed slider (0.25x to 3x) that applies to every animation
 - Pseudocode panel with the current line highlighted
 - Big-O complexity chips for each structure, plus a cheat sheet on the overview page
@@ -128,8 +129,10 @@ GitHub never runs JavaScript inside a README, so an interactive page can't play 
 index.html          App shell: top bar, sidebar, stage, pseudocode and log panels
 css/style.css       Dark glass theme and all animations
 js/core.js          Shared helpers: cancellable steps, FLIP animations, pseudocode, log, controls
-js/app.js           Hash router (#array, #tree, ...) and speed control
+js/i18n.js          English / Indonesian UI strings and the language switch (DS.t)
+js/app.js           Hash router (#array, #tree, ...), speed and language controls
 js/learn.js         Landing page content: explanations, real-world uses, implementations, comparison data
+js/learn-id.js      Indonesian translation of the landing page content
 js/overview.js      Landing page: what/why sections, search race, deep-dive tabs, comparison table, guide
 js/array.js         Array visualizer
 js/linkedlist.js    Linked list visualizer
